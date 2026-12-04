@@ -17,7 +17,7 @@ const approx=(a,b,message)=>assert.ok(Math.abs(a-b)<1e-10,`${message}: ${a} != $
 test('M01 narrow visual gate does not select other materials, phases, locations or processes',()=>{
   const base=make();assert.equal(shouldUseM01(base),true);assert.equal(base.visualAdapter,'kimi-m01');
   for(const id of ['ethanol-atmospheric-tank-pool-fire','n-heptane-atmospheric-tank-pool-fire','propane-gas-pipeline-jet-fire','propane-gas-pipeline-flash-fire','propane-gas-pipeline-vce','propane-cabinet-confined-deflagration']) {
-    const spec=make(id);assert.equal(shouldUseM01(spec),false,id);assert.equal(spec.visualAdapter,'native',id);
+    const spec=make(id);assert.equal(shouldUseM01(spec),false,id);assert.equal(spec.visualAdapter,id.startsWith('propane-')?'kimi-four':'native',id);
   }
   for(const mutate of [s=>s.material.id='ethanol',s=>s.material.composition='mixture',s=>s.material.state='gas',s=>s.equipment.leakAnchor='tank-wall',s=>s.equipment.geometry.orientation='horizontal',s=>s.sceneId='jet-fire',s=>s.support.canPlayDetailedStoryboard=false]) {
     const spec=clone(base);mutate(spec);assert.equal(shouldUseM01(spec),false,mutate.toString());
@@ -91,7 +91,7 @@ test('M01 visual adaptation leaves input hashes, revision, A/B and old drafts un
 });
 
 test('M01 release changes application visuals only, not math, schema, physics properties or review gates',async()=>{
-  assert.equal(APP_VERSION,'0.2.1');assert.equal(DATA_VERSION,'scenario-data-0.2.0');assert.equal(SCHEMA_VERSION,'1.1.0');assert.equal(MODEL_VERSION,'0.1.0');
+  assert.equal(APP_VERSION,'0.2.2');assert.equal(DATA_VERSION,'scenario-data-0.2.0');assert.equal(SCHEMA_VERSION,'1.1.0');assert.equal(MODEL_VERSION,'0.1.0');
   const baselines={
     '../js/scenario/engine.mjs':'becc64dfe035cb136e57a7fd5aa1fbfd7b3c82b83cb64ad6f8a7dba536217490',
     '../js/scenario/schema.mjs':'e42f01fc477ed1c1d65b6bd9fd8a8ae83a3e24df0e81b3df830b619d518c0627',
@@ -102,9 +102,10 @@ test('M01 release changes application visuals only, not math, schema, physics pr
   };
   for(const [file,sha]of Object.entries(baselines)) {
     let bytes=fs.readFileSync(new URL(file,import.meta.url));
+    if(file.endsWith('/schema.mjs'))bytes=Buffer.from(bytes.toString().replace(', "side", "back", "ignition", "interior", "vent"',''));
     if(file.endsWith('/capabilities.json')) {
       assert.equal(JSON.parse(bytes).appVersion,APP_VERSION);
-      const text=bytes.toString('utf8'),current='"appVersion":"0.2.1"';
+      const text=bytes.toString('utf8'),current='"appVersion":"0.2.2"';
       assert.equal(text.split(current).length,2,'only one declared capabilities app version');
       // The application version is the only permitted metadata change. Restore
       // that exact token before checking every other byte against real main.

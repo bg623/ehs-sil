@@ -10,7 +10,9 @@ const require=createRequire(new URL('../build/scenario/package.json',import.meta
 const compiled=await build({entryPoints:[fileURLToPath(new URL('../js/scenario/three/scene-components.mjs',import.meta.url))],nodePaths:[fileURLToPath(new URL('../build/scenario/node_modules',import.meta.url))],bundle:true,format:'esm',platform:'node',write:false});
 const {createSceneAssembly}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const files={chemicals:'chemicals',equipment:'equipment',presets:'presets',visualProfiles:'visual-profiles',scenarios:'scenarios',capabilities:'capabilities',registry:'model-registry',sources:'source-manifest'},catalogs=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,JSON.parse(fs.readFileSync(new URL('../data/scenario/'+v+'.json',import.meta.url),'utf8'))]));
-const make=id=>buildSceneSpec(createPreset(catalogs,id),catalogs),walk=assembly=>{const objects=[];assembly.group.traverse(o=>objects.push(o));return objects;};
+// Explicitly retain tests for the native fallback geometry. Kimi assemblies have
+// separate DOM/WebGL lifecycle and anchor tests in scenario-four-*.
+const make=id=>({...buildSceneSpec(createPreset(catalogs,id),catalogs),visualAdapter:'native'}),walk=assembly=>{const objects=[];assembly.group.traverse(o=>objects.push(o));return objects;};
 const registry=()=>{const counts={geometry:0,material:0,texture:0,disposedGeometry:0,disposedMaterial:0,disposedTexture:0};return {counts,hooks:{createdGeometry(){counts.geometry++;},createdMaterial(){counts.material++;},createdTexture(){counts.texture++;},disposedGeometry(){counts.disposedGeometry++;},disposedMaterial(){counts.disposedMaterial++;},disposedTexture(){counts.disposedTexture++;}}};};
 
 test('R14 industrial assemblies allocate once across seeks and dispose every owned geometry/material/texture',()=>{

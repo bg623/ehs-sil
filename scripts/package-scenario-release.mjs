@@ -21,8 +21,8 @@ const SHA_PATTERN = /^[a-f0-9]{40}$/;
 
 // Rechecked by GitHub GET on 2026-11-25; preserve the later article-route fix.
 // Public object backups are still required: GitHub is not the OSS origin.
-const PRODUCTION_COMMIT = '4a63d7e12d484d39dda4357851261a20c356515e';
-const PRODUCTION_TREE = 'cdd2f3f8f7f70614af7d695b94e6ab82d63ae49d';
+const PRODUCTION_COMMIT = '5a4538e810262acb9ea1f70ced5ae46adbe39c82';
+const PRODUCTION_TREE = '30e1c06ef83a3971b3ac0ee64e5c52ea15109432';
 const version = arg('--version', APP_VERSION);
 assert.equal(version, APP_VERSION, 'Requested release version differs from the application');
 assert.equal(git('status', '--porcelain'), '', 'Commit all reviewed changes before packaging a release');
@@ -52,7 +52,7 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 const runtime = `dist/scenario/v${version}`;
-const oldResourceDirectories = ['dist/scenario/v0.1.0/', 'dist/scenario/v0.1.1/', 'dist/scenario/v0.2.0/'];
+const oldResourceDirectories = ['dist/scenario/v0.1.0/', 'dist/scenario/v0.1.1/', 'dist/scenario/v0.2.0/', 'dist/scenario/v0.2.1/'];
 assert.ok(!oldResourceDirectories.includes(`${runtime}/`), 'Never overwrite an existing immutable runtime');
 const entry = 'tools/scenario-workbench.html';
 const publicPath = (file) => !/(?:node_modules|test-results|release-candidate|sandbox|protected)/.test(file) && (
@@ -172,7 +172,7 @@ const runtimeAssetPaths = [...files].filter(file => file.startsWith(`${runtime}/
 assert.deepEqual([...assetPaths].sort(), runtimeAssetPaths.sort(), 'Asset inventory does not exactly match the runtime');
 assert.ok(Array.isArray(assets.proceduralAssets), 'Procedural asset inventory is missing');
 assert.deepEqual(assets.proceduralAssets.map(asset=>asset.assetId).sort(),
-  ['procedural-noise-r8','industrial-pbr-surfaces','liquid-release-surface','industrial-geometry','daylight-environment','m01-equipment','m01-materials','m01-release','m01-config','m01-contract','m01-assembly','m01-flame-field'].sort(),
+  ['procedural-noise-r8','industrial-pbr-surfaces','liquid-release-surface','industrial-geometry','daylight-environment','m01-equipment','m01-materials','m01-release','m01-config','m01-contract','m01-assembly','m01-flame-field',...['contract.mjs','assembly.mjs','vendor/config.js','vendor/materials.js','vendor/environment.js','vendor/scenarios/definitions.js','vendor/scenarios/runtime.js','vendor/scenarios/rack-equipment.js','vendor/scenarios/rack-effects.js','vendor/scenarios/cabinet-equipment.js','vendor/scenarios/cabinet-effects.js'].map(s=>'four-'+s.replaceAll('/','-').replace(/\.(mjs|js)$/,''))].sort(),
   'Procedural asset inventory must cover every authored visual component');
 for (const asset of assets.proceduralAssets) {
   assert.equal(asset.sourceHash,sha(await readRegular(asset.source)),`Procedural source fingerprint differs: ${asset.assetId}`);
@@ -263,7 +263,7 @@ for (const file of [...prerequisites].filter((name) => !files.has(name)).sort())
   prerequisiteHashes.push({ path: file, sha256: sha(content), sizeBytes: content.length, contentType: mimeFor(file) });
 }
 const existsAtBaseline = (file) => Boolean(git('ls-tree', baseline, '--', file));
-const rollbackBytes = await readRegular('docs/scenario/rollback-v021.md');
+const rollbackBytes = await readRegular('docs/scenario/rollback-v022.md');
 
 const manifest = {
   releaseId: `scenario-${version}`, sourceCommit: releaseCommit, sourceTree, localCommit,

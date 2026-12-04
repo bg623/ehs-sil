@@ -10,6 +10,7 @@ import {
 import { createPreset, deriveQuantity, equipmentById } from "./presets.mjs";
 import { previewChange, applyChange, undoLastChange } from "./controller.mjs";
 import { buildSceneSpec, sampleStoryboard } from "./scene-spec.mjs";
+import {phaseTarget,definitionFor} from './kimi-four/contract.mjs';
 import {
   load,
   save,
@@ -316,7 +317,8 @@ function render() {
   $("pressure-aux").checked = Boolean(project.ui.pressureAux);
   $("label-detail").checked = Boolean(project.ui.labelDetail);
   $("cutaway").disabled = spec.sceneId !== "confined-deflagration";
-  $("pressure-aux").disabled = !["vce", "vapor-cloud-explosion", "confined-deflagration"].includes(spec.sceneId);
+  $("pressure-aux").disabled = spec.visualAdapter==='kimi-four'?spec.sceneId!=='vce':!["vce", "vapor-cloud-explosion", "confined-deflagration"].includes(spec.sceneId);
+  $("cloud-aux").disabled=spec.visualAdapter!=='kimi-four';
   syncDisplayPreferences();
   renderPresetGallery();
   $("visual-note").textContent = spec.visual.note;
@@ -993,9 +995,10 @@ async function boot() {
     const b = e.target.closest("[data-stage]");
     if (!b) return;
     stop();
-    progress = (Number(b.dataset.stage) + 0.2) / spec.stages.length;
+    progress = phaseTarget(spec,Number(b.dataset.stage));
     draw();
   });
+  on('cloud-aux','change',()=>view?.setCloudVisible($("cloud-aux").checked));
   on("view-2d", "click", () => {
     project.ui.view = "2d";
     to2d();
@@ -1068,6 +1071,7 @@ async function boot() {
   });
   on("camera-select", "change", () => {
     project.ui.camera = $("camera-select").value;
+    if(spec.visualAdapter==='kimi-four'&&definitionFor(spec.sceneId).cameras[project.ui.camera]?.cutaway){project.ui.cutaway=true;$("cutaway").checked=true;syncDisplayPreferences();}
     view?.setCamera(project.ui.camera);
     persist();
   });

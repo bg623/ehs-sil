@@ -1,3 +1,4 @@
 **/node_modules/
+build/scenario/node_modules
 test-results/
 release-candidate/

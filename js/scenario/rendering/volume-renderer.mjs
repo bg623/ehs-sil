@@ -137,7 +137,16 @@ export function createVolumeRenderer(renderer,lifecycle) {
       quad.material=compositeMaterial;renderer.setRenderTarget(saved);renderer.render(quadScene,camera2d);renders++;
     }finally{renderer.setRenderTarget(saved);renderer.autoClear=savedAuto;}
   }
-  return {render,resize,setQuality,get state(){return state;},stats(){return {renderer:'webgl2-density-emission-raymarch',quality,raySteps:QUALITY_PROFILES[quality].steps,volumeResolution:[volumeWidth,volumeHeight],sceneResolution:[width,height],activeRenderTargets:disposed?0:2,noiseBytes:noise.bytes,depthTermination:true,volumeRenders:renders,targetResizes:resizes,floatTargets:half};},dispose(){
+  function renderSupplier(scene,camera,assembly){
+    const saved=renderer.getRenderTarget(),auto=renderer.autoClear,tone=renderer.toneMapping;
+    try{
+      camera.updateMatrixWorld();renderer.autoClear=true;
+      renderer.setRenderTarget(sceneTarget);assembly.opaqueOnly(()=>renderer.render(scene,camera));
+      assembly.prepareCamera(camera,sceneTarget.depthTexture,width,height);
+      renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.setRenderTarget(saved);renderer.render(scene,camera);renders++;
+    }finally{renderer.setRenderTarget(saved);renderer.autoClear=auto;renderer.toneMapping=tone;}
+  }
+  return {render,renderSupplier,resize,setQuality,get state(){return state;},stats(){return {renderer:'webgl2-density-emission-raymarch',quality,raySteps:QUALITY_PROFILES[quality].steps,volumeResolution:[volumeWidth,volumeHeight],sceneResolution:[width,height],activeRenderTargets:disposed?0:2,noiseBytes:noise.bytes,depthTermination:true,volumeRenders:renders,targetResizes:resizes,floatTargets:half};},dispose(){
     if(disposed)return;disposed=true;
     sceneTarget.depthTexture.dispose();sceneTarget.texture.dispose();volumeTarget.texture.dispose();sceneTarget.dispose();volumeTarget.dispose();for(let i=0;i<3;i++)lifecycle.disposedTexture?.();
     noise.dispose();geometry.dispose();lifecycle.disposedGeometry();rayMaterial.dispose();compositeMaterial.dispose();lifecycle.disposedMaterial();lifecycle.disposedMaterial();quadScene.clear();
