@@ -8,6 +8,7 @@ import { exportFrame as encodeFrame } from './export-frame.mjs';
 import { APP_VERSION } from './version.mjs';
 import { createDaylightEnvironment } from './rendering/volume-environment.mjs';
 import {definitionFor,toENU} from './kimi-four/contract.mjs';
+import {labelActive} from './label-state.mjs';
 
 let liveRenderers = 0;
 const enu = (p) => new THREE.Vector3(...worldToThree(p));
@@ -118,6 +119,7 @@ export function create3d(host, onFail = () => {}) {
     return {
       ...counts,
       ...volume.stats(),
+      ...(assembly?.renderStats?.()||{}),
       environment:environment.stats(),
       activeRenderTargets:disposed?0:3,
       geometries: renderer.info.memory.geometries,
@@ -147,8 +149,10 @@ export function create3d(host, onFail = () => {}) {
       "disposedGeometries",
     ])
       host.dataset[key] = String(values[key]);
-    host.dataset.quality=quality;host.dataset.renderer='volumetric-raymarch';host.dataset.raySteps=String(values.raySteps);host.dataset.renderTargets=String(values.activeRenderTargets);
+    host.dataset.quality=quality;host.dataset.renderer=values.renderer;host.dataset.raySteps=String(values.raySteps);host.dataset.renderTargets=String(values.activeRenderTargets);
     host.dataset.visualAdapter=values.visualAdapter;
+    host.dataset.cameraPreset=activeCamera;
+    host.dataset.cameraPosition=JSON.stringify(camera.position.toArray());
   }
   function updateLabels() {
     if (!spec || !frame) return;
@@ -197,8 +201,7 @@ export function create3d(host, onFail = () => {}) {
         node.textContent = descriptor.text;
       const show =
         labelsVisible &&
-        (descriptor.min===undefined||frame.progress>=descriptor.min) &&
-        (descriptor.max===undefined||frame.progress<=descriptor.max) &&
+        labelActive(descriptor,frame) &&
         (labelDetail||important.includes(i)) &&
         (!descriptor.show ||
           (descriptor.show === "leak" && frame.leakVisible) ||
@@ -495,7 +498,7 @@ export function create3d(host, onFail = () => {}) {
         }
       },labelSnapshot(width,height){
         frozenCamera.aspect=width/height;frozenCamera.updateProjectionMatrix();frozenCamera.updateMatrixWorld();
-        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);const active=!d.show||(d.show==='leak'&&frozenFrame.leakVisible)||(d.show==='pool'&&frozenFrame.poolVisible)||(d.show==='cloud'&&frozenFrame.cloudGrowth>0)||(d.show==='fire'&&frozenFrame.fireIntensity>0)||(d.show==='vent'&&frozenFrame.ventIntensity>0);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&active&&projected.z>-1&&projected.z<1};});
+        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&labelActive(d,frozenFrame)&&projected.z>-1&&projected.z<1};});
       }});
     },
     stats,

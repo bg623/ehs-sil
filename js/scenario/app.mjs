@@ -309,6 +309,9 @@ function render() {
   $("mode-label").textContent =
     mode === "example" ? "教学示例 · 未写入个人草稿" : "个人草稿";
   $("visual-mode").value = project.ui.visualMode;
+  const cameraAllowed=new Set(spec.visualAdapter==='kimi-four'?['overview','tank','leak','pool','top','side','back',...Object.keys(definitionFor(spec.sceneId).cameras)]:['overview','tank','leak','pool','top']);
+  for(const option of $("camera-select").options)option.disabled=!cameraAllowed.has(option.value);
+  if(!cameraAllowed.has(project.ui.camera))project.ui.camera='overview';
   $("camera-select").value = project.ui.camera;
   $("speed").value = String(project.ui.speed);
   $("show-labels").checked = project.ui.labels;

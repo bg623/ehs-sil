@@ -29,10 +29,11 @@ export function createFourAssembly(spec,lifecycle={}){
   m.fragmentShader=m.fragmentShader.replace(/farT\s*=\s*hit.y;/,'farT=min(hit.y,opaqueLimit());');
   m.depthTest=false;m.needsUpdate=true;volumes.push(o);
  });
- const labels=definition.labels.map((l,i)=>({key:i===0?'equipment':i===1?'leak':'ignition',important:i<3,text:l.text,point:toENU(l.position),min:l.min,max:l.max}));
+ const labels=definition.labels.map((l,i)=>({key:i===0?'equipment':i===1?'leak':'ignition',important:i<3,text:l.text.replace('Anchor_Nozzle','喷口 / Nozzle').replace('Anchor_Leak','释放点 / Leak').replace('Anchor_Ignition','点火点 / Ignition').replace('Anchor_Vent','开口 / Vent'),point:toENU(l.position),min:l.min,max:l.max}));
  let disposed=false;
  group.userData={visualAdapter:'kimi-four',sceneId:definition.id,code:definition.code,fixedGeometry:true,clockOwner:'workbench-frame-progress'};
  return {group,labels,effects,equipment,
+  renderStats(){return {renderer:'kimi-raymarch-opaque-depth',raySteps:Math.max(...volumes.map(o=>o.material.uniforms.uSteps.value)),volumeResolution:null,depthTermination:true};},
   update(current,frame,{cutaway=false,pressure=false,cloud=true,quality='balanced'}={}){
    if(disposed)return;effects.setAssisted(current.visual.mode==='assisted');effects.setQuality(quality==='low'?'smooth':quality);effects.setCloudEnabled(cloud);effects.setPressureEnabled?.(pressure);equipment.userData.setCutaway?.(cutaway);effects.sample(frame.progress);group.userData.progress=frame.progress;
   },

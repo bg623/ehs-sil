@@ -15,15 +15,15 @@
     },
     {
       "path": "app.mjs",
-      "sha256": "8125dfe5341b60cfa9b529db68b46e33d455ee9a7c6271cbe721693f7a77693c",
-      "sizeBytes": 95476,
+      "sha256": "7cac5e2d4753242abbff27c81b1f59111df58af1a5ed936d41373d1da02b084a",
+      "sizeBytes": 95762,
       "contentType": "text/javascript; charset=utf-8",
       "purpose": "浏览器程序与体积渲染",
       "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
     },
     {
       "path": "asset-sizes.json",
-      "sha256": "e7fb7cd7eff810bccdfc990ce5f17a5571508b2bccb2b8ef705170b1af6ff84a",
+      "sha256": "80b638fc0a96437abc257b437c3d156afda084492df9fd972d68a841f6baaff6",
       "sizeBytes": 329,
       "contentType": "application/json; charset=utf-8",
       "purpose": "样式、许可或构建记录",
@@ -110,9 +110,9 @@
       "license": "Project configuration or attribution; no third-party artwork"
     },
     {
-      "path": "view-3d-SULUOWQV.mjs",
-      "sha256": "899e21f08f4f82fcf87bc612352406cc06ee1ed121e1fe65b834540ab24ccb67",
-      "sizeBytes": 703868,
+      "path": "view-3d-SEGZD455.mjs",
+      "sha256": "f1f55829b87ef474365e64a0fccc12379b860d860e9faf4e837e1b146232ba05",
+      "sizeBytes": 704371,
       "contentType": "text/javascript; charset=utf-8",
       "purpose": "浏览器程序与体积渲染",
       "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
@@ -323,7 +323,7 @@
       "assetId": "four-assembly",
       "version": "0.2.2",
       "source": "js/scenario/kimi-four/assembly.mjs",
-      "sourceHash": "edf4e579cf8499b513b7f262dfc6d6eeea12369417b69a9b9a935bc760347d1b",
+      "sourceHash": "0798cd3ce309192c432c53152032e4813aa286253c46d50c3793b347ba11e294",
       "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
       "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
       "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",

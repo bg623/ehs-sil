@@ -1,8 +1,8 @@
 [
   {
     "file": "app.mjs",
-    "bytes": 95476,
-    "gzipBytes": 29618
+    "bytes": 95762,
+    "gzipBytes": 29694
   },
   {
     "file": "chunk-LUYSZ5Y4.mjs",
@@ -10,9 +10,9 @@
     "gzipBytes": 6618
   },
   {
-    "file": "view-3d-SULUOWQV.mjs",
-    "bytes": 703868,
-    "gzipBytes": 191530
+    "file": "view-3d-SEGZD455.mjs",
+    "bytes": 704371,
+    "gzipBytes": 191667
   },
   {
     "file": "worker.mjs",
