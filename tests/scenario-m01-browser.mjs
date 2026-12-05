@@ -129,10 +129,10 @@ await check('M01 old local draft bytes and independent frozen A survive the new 
   assert.equal(await page.evaluate(()=>localStorage.getItem('ehs-sil-scenario-project-v011-original')),raw);assert.equal(await page.evaluate(()=>localStorage.getItem('unrelated-tool-sentinel')),'keep');
 },{legacy:true});
 
-await check('M01 transition to a native non-pool preset and back retains one renderer and one clock',async page=>{
+await check('M01 transition to the original Kimi non-pool presets and back retains one renderer and one clock',async page=>{
   const trend=[];
   for(const id of [primary,'propane-gas-pipeline-jet-fire',primary,'propane-cabinet-confined-deflagration',primary]) {
-    await loadPreset(page,id);await three(page,id===primary?'kimi-m01':'native');await seek(page,.7);trend.push({preset:id,...await host(page).evaluate(el=>({...el.dataset}))});
+    await loadPreset(page,id);await three(page,id===primary?'kimi-m01':'kimi-four');await seek(page,.7);trend.push({preset:id,...await host(page).evaluate(el=>({...el.dataset}))});
     assert.equal(Number(trend.at(-1).rendererCount),1);assert.equal(Number(trend.at(-1).activeLoops),0);assert.equal(await clock(page),'0');
   }
   const repeated=trend.filter(item=>item.preset===primary);assert.ok(Number(repeated.at(-1).geometries)<=Number(repeated[0].geometries)+5);assert.ok(Number(repeated.at(-1).textures)<=Number(repeated[0].textures)+5);resources.push({sceneTransitions:trend});
