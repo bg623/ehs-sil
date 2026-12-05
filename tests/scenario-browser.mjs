@@ -3,6 +3,7 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createRequire} from 'node:module';
+import {APP_VERSION} from '../js/scenario/version.mjs';
 const require=createRequire(new URL('../build/scenario/package.json',import.meta.url));
 const pw=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:pathToFileURL(require.resolve('playwright')).href);
 const {chromium}=pw.default||pw;
@@ -28,7 +29,7 @@ async function check(name,fn,options={}){
   },options);
   if(options.fail3d)await page.route('**/view-3d-*.mjs',r=>r.abort());
   await page.goto(base+'/tools/scenario-workbench.html',{waitUntil:'networkidle'});await page.locator('#workspace').waitFor();
-  assert.ok(await page.locator('[data-scenario-app-version="0.2.1"]').count(),'actual app version marker');
+  assert.equal(await page.locator('body').getAttribute('data-scenario-app-version'),APP_VERSION,'actual app version marker');
   await fn(page);checks.push({name,status:'passed'});console.log('PASS',name);
  }catch(e){checks.push({name,status:'failed',error:e.message});console.error('FAIL',name,e.message);await activePage?.screenshot({path:path.join(out,`failure-${checks.length}.png`),fullPage:true}).catch(()=>{});}
  finally{await context?.close();}

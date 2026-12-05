@@ -26,7 +26,10 @@ async function check(name,fn,options={}){
  finally{video=page?.video();await context?.close();if(options.record&&video)await video.saveAs(path.join(out,options.record+'-actual-playback.webm'));}
 }
 async function load(p,item){const details=p.locator('#preset-gallery').locator('..');if((await details.getAttribute('open'))===null)await details.locator('summary').click();await p.locator(`[data-preset-id="${item.id}"]`).click();await p.locator('#editor-dialog').waitFor();assert.equal(await p.locator('#panel-preset-select').inputValue(),item.id);await p.locator('#apply-change').click();await p.locator('#editor-dialog').waitFor({state:'hidden'});}
-async function three(p,item){await p.locator('#view-3d').click();await p.locator('#view-3d-host canvas').waitFor();await p.waitForFunction(({scene,material})=>{const el=document.getElementById('view-3d-host');return el.dataset.sceneId===scene&&el.dataset.materialId===material&&el.dataset.renderer==='volumetric-raymarch';},{scene:item.scenario,material:item.material});assert.equal(await p.locator('#view-2d-host').isVisible(),false);}
+// Independent expected paths for these fixed full presets; do not accept any
+// renderer merely because the application reported it.
+const expectedRenderer=item=>item.scenario==='pool-fire'?'webgl2-density-emission-raymarch':'kimi-raymarch-opaque-depth';
+async function three(p,item){await p.locator('#view-3d').click();await p.locator('#view-3d-host canvas').waitFor();await p.waitForFunction(({scene,material,renderer})=>{const el=document.getElementById('view-3d-host');return el.dataset.sceneId===scene&&el.dataset.materialId===material&&el.dataset.renderer===renderer;},{scene:item.scenario,material:item.material,renderer:expectedRenderer(item)});assert.equal(await p.locator('#view-2d-host').isVisible(),false);}
 async function seek(p,value){await p.locator('#timeline').evaluate((el,v)=>{el.value=String(v);el.dispatchEvent(new Event('input',{bubbles:true}));},value);assert.equal(await p.locator('#workspace').getAttribute('data-active-clocks'),'0');}
 async function shot(p,name){await p.locator('#view-3d-host').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.locator('#view-3d-host').screenshot({path:path.join(out,name)});}
 async function output(p){const el=p.locator('#comparison-output');if((await el.getAttribute('open'))===null)await el.locator('summary').first().click();}
@@ -37,7 +40,7 @@ const rev=async p=>Number(await p.locator('#workspace').getAttribute('data-input
 const workerPosts=p=>p.evaluate(()=>window.__qaWorkerPosts);
 
 for(const item of cases)await check('R01/04-11: independent 3D '+item.id,async p=>{
- await load(p,item);await three(p,item);assert.equal(await p.locator('#view-3d-host').getAttribute('data-renderer'),'volumetric-raymarch');assert.ok(Number(await p.locator('#view-3d-host').getAttribute('data-ray-steps'))>=24);
+ await load(p,item);await three(p,item);assert.equal(await p.locator('#view-3d-host').getAttribute('data-renderer'),expectedRenderer(item));assert.ok(Number(await p.locator('#view-3d-host').getAttribute('data-ray-steps'))>=24);
  if(item.scenario==='confined-deflagration')await p.locator('#cutaway').check();
  for(const at of [.22,.50,.74,.94]){await seek(p,at);await shot(p,`${item.id}-${String(at).replace('.','p')}.png`);assert.ok((await p.locator('#view-3d-host .sc-visual-label:visible').count())<=3,'compact label mode');}
  const data=await project(p,item.id+'.json');assert.equal(data.inputs.material.id,item.material);assert.equal(data.inputs.scenario.id,item.scenario);assert.equal(data.meta.schemaVersion,'1.1.0');assert.match(await p.locator('#support-note').innerText(),/预设|视觉|教学/);
@@ -68,4 +71,4 @@ await check('R19: failed WebGL module preserves current non-pool 2D/edit/JSON',a
 },{fail3d:true});
 
 checks.push({name:'R22/privacy: no unexpected errors, project uploads or cross-origin requests',status:errors.length===0&&requests.every(r=>new URL(r.url).origin===new URL(base).origin&&r.method==='GET'&&!/api\/|analytics|auth\.js/.test(r.url))?'passed':'failed'});
-await fs.writeFile(path.join(out,'results.json'),JSON.stringify({browser:await browser.version(),headless:true,device:'macOS desktop Chromium software GPU; viewport emulation is not real mobile hardware',recordings:'Playwright recordVideo of actual application requestAnimationFrame playback at 2x teaching speed; not stitched screenshots',checks,errors,requests,resources,externalUsers:'not_run',realMobile:'not_run'},null,2));await browser.close();if(checks.some(c=>c.status!=='passed'))process.exitCode=1;
+await fs.writeFile(path.join(out,'results.json'),JSON.stringify({browser:await browser.version(),headless:true,device:`${process.platform}/${process.arch} Chromium software GPU; viewport emulation is not real mobile hardware`,recordings:'Playwright recordVideo of actual application requestAnimationFrame playback at 2x teaching speed; not stitched screenshots',checks,errors,requests,resources,externalUsers:'not_run',realMobile:'not_run'},null,2));await browser.close();if(checks.some(c=>c.status!=='passed'))process.exitCode=1;
