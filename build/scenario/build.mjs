@@ -9,6 +9,8 @@ await fs.mkdir(out,{recursive:true});
 for(const name of await fs.readdir(out))if(name.endsWith('.mjs'))await fs.unlink(path.join(out,name));
 await build({entryPoints:[path.join(root,'js/scenario/app.mjs')],nodePaths:[path.join(root,'build/scenario/node_modules')],outdir:out,bundle:true,splitting:true,format:'esm',minify:true,target:'es2022',entryNames:'app',chunkNames:'[name]-[hash]',outExtension:{'.js':'.mjs'},define:{SCENARIO_WORKER_URL:JSON.stringify(`/dist/scenario/v${APP_VERSION}/worker.mjs`)}});
 await build({entryPoints:[path.join(root,'js/scenario/worker.mjs')],outfile:path.join(out,'worker.mjs'),bundle:true,format:'esm',minify:true,target:'es2022'});
+// Normalize insignificant end-of-line spaces in embedded third-party shaders.
+for(const name of await fs.readdir(out))if(name.endsWith('.mjs')){const file=path.join(out,name);await fs.writeFile(file,(await fs.readFile(file,'utf8')).replace(/[\t ]+$/gm,''));}
 await fs.cp(path.join(root,'data/scenario'),path.join(out,'data'),{recursive:true});
 await fs.copyFile(path.join(root,'css/scenario-workbench.css'),path.join(out,'style.css'));
 const threeLicense=await fs.readFile(path.join(root,'build/scenario/node_modules/three/LICENSE'),'utf8');
@@ -38,4 +40,11 @@ for(const [assetId,source] of [
  ['m01-assembly','js/scenario/kimi-m01/assembly.mjs'],
  ['m01-flame-field','js/scenario/effects/m01-pool-fire.mjs'],
 ]) assetManifest.proceduralAssets.push({assetId,version:APP_VERSION,source,sourceHash:sha(await fs.readFile(path.join(root,source))),creator:'User-supplied Kimi M01 code, adapted for EHS-SIL',license:'Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion',axis:'Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]',frameCount:1,visualValidity:'Seekable teaching art, not validated CFD or engineering results',generation:'Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded'});
+for(const source of ['contract.mjs','assembly.mjs','vendor/config.js','vendor/materials.js','vendor/environment.js','vendor/scenarios/definitions.js','vendor/scenarios/runtime.js','vendor/scenarios/rack-equipment.js','vendor/scenarios/rack-effects.js','vendor/scenarios/cabinet-equipment.js','vendor/scenarios/cabinet-effects.js']){
+ const file='js/scenario/kimi-four/'+source;
+ assetManifest.proceduralAssets.push({assetId:'four-'+source.replaceAll('/','-').replace(/\.(mjs|js)$/,''),version:APP_VERSION,source:file,sourceHash:sha(await fs.readFile(path.join(root,file))),creator:'Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL',license:'Owner-authorized integration; no independent asset-license assertion. Three.js MIT.',axis:'Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch',visualValidity:'Teaching art, not engineering prediction or reviewed physics',generation:'Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources'});
+}
+await fs.appendFile(path.join(out,'THIRD_PARTY_NOTICES.txt'),'\nJ01/F01/E01/D01: Kimi V2 source supplied by owner 2026-12-04; native procedural models and shader integration authorized for EHS-SIL. Original Three.js 0.180 API adapted to existing 0.181.2 runtime; no new CDN or runtime framework.\n');
+// The attribution file changed above; refresh its inventory fingerprint.
+const notice=assetManifest.objects.find(o=>o.path==='THIRD_PARTY_NOTICES.txt'),noticeBytes=await fs.readFile(path.join(out,'THIRD_PARTY_NOTICES.txt'));notice.sha256=sha(noticeBytes);notice.sizeBytes=noticeBytes.length;
 await fs.writeFile(path.join(out,'assets-manifest.json'),JSON.stringify(assetManifest,null,2));

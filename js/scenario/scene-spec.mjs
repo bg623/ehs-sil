@@ -3,6 +3,7 @@ import { deriveQuantity, equipmentById } from "./presets.mjs";
 import { checkCompatibility } from "./compatibility.mjs";
 import { poolVisualBounds } from './rendering/pool-visual-bounds.mjs';
 import { isM01Candidate, deriveM01Layout } from './kimi-m01/contract.mjs';
+import {usesFour,definitionFor,toENU,phaseAt} from './kimi-four/contract.mjs';
 
 const point = (x,y,z) => ({x,y,z});
 const normalize = ({x,y,z}) => {
@@ -104,6 +105,15 @@ export function buildSceneSpec(p, c) {
       process.visualValidity.adapter='kimi-m01';
     }else spec.visualAdapterNote=layout.reason;
   }
+  if(usesFour(spec)){
+    const fixed=definitionFor(spec.sceneId);spec.visualAdapter='kimi-four';
+    spec.visualAdapterNote='固定教学设备与分镜，不随库存或设备规格缩放；非工程计算';
+    spec.stages=fixed.phases.map(s=>({id:s.id,title:s.name,text:s.description,highlight:[]}));
+    for(const [name,value] of Object.entries(fixed.anchors)){const key={Anchor_Leak:'leak',Anchor_Nozzle:'outlet',Anchor_Ignition:'ignition',Anchor_Vent:'vent'}[name];if(key)eq.anchors[key]=toENU(value);}
+    process.nozzle.position=toENU(fixed.anchors.Anchor_Leak);
+    process.nozzle.direction=normalize(toENU(fixed.nozzleDirection||fixed.ventDirection||[1,0,0]));
+    process.ignition.position=toENU(fixed.anchors.Anchor_Ignition);
+  }
   return spec;
 }
 
@@ -115,7 +125,7 @@ const pulse = (p,a,b,c) => rise(p,a,b)*(1-rise(p,b,c));
 // never flow rates, concentration, flame speed, physical time or pressure.
 export function sampleStoryboard(spec, progress, seed=1) {
   const p=clamp(Number.isFinite(progress) ? progress : 0), n=Math.max(1,spec.stages.length),
-    index=Math.min(n-1,Math.floor(p*n)), stageProgress=p===1 ? 1 : p*n-index,
+    index=spec.visualAdapter==='kimi-four'?phaseAt(definitionFor(spec.sceneId),p):Math.min(n-1,Math.floor(p*n)), stageProgress=spec.visualAdapter==='kimi-four'?(p-definitionFor(spec.sceneId).phases[index].at)/(Math.min(1,definitionFor(spec.sceneId).phases[index].end)-definitionFor(spec.sceneId).phases[index].at):p===1 ? 1 : p*n-index,
     detailed=spec.support.canPlayDetailedStoryboard,
     frame={progress:p,stage:index,stageProgress,seed:Number.isFinite(seed)?seed:1,noiseTime:p*13+(Number.isFinite(seed)?seed%997:1)*.001,
       highlight:spec.stages[index]?.highlight || [],

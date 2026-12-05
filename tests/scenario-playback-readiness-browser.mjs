@@ -56,7 +56,7 @@ async function check(name,{delay=2000,abort=false}={},run){
 await check('24-second renderer preparation does not consume the teaching timeline',{delay:24000},async(page,released)=>{
  await page.waitForTimeout(5000);assert.equal((await sample(page)).clocks,'0');assert.equal((await sample(page)).progress,0);
  await released();await page.waitForFunction(()=>document.getElementById('workspace').dataset.activeClocks==='1',{},{timeout:60000});
- const ready=await sample(page);assert.equal(ready.renderer,'volumetric-raymarch');assert.ok(ready.progress<.1);
+ const ready=await sample(page);assert.equal(ready.renderer,'webgl2-density-emission-raymarch');assert.ok(ready.progress<.1);
  await page.locator('#play').click();assert.equal((await sample(page)).clocks,'0');
 });
 await check('explicit 2D switch cancels the pending automatic start',{},async(page,released)=>{
@@ -70,7 +70,7 @@ await check('draft/scene replacement cancels the pending automatic start',{},asy
 });
 await check('manual play then pause cannot be undone by renderer readiness',{},async(page,released)=>{
  await page.locator('#play').click();await page.locator('#play').click();assert.equal((await sample(page)).clocks,'0');
- await released();await page.waitForFunction(()=>document.getElementById('view-3d-host').dataset.renderer==='volumetric-raymarch',{},{timeout:60000});assert.equal((await sample(page)).clocks,'0');
+ await released();await page.waitForFunction(()=>document.getElementById('view-3d-host').dataset.renderer==='webgl2-density-emission-raymarch',{},{timeout:60000});assert.equal((await sample(page)).clocks,'0');
 });
 await check('current renderer failure still permits explicit 2D fallback playback',{delay:1000,abort:true},async(page,released)=>{
  await released();await page.waitForFunction(()=>document.getElementById('workspace').dataset.activeClocks==='1');

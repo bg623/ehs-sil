@@ -228,7 +228,7 @@ export function validateProject(p, allowComparison = true) {
   );
   enums(p.ui.view, ["2d", "3d"], "视图");
   enums(p.ui.visualMode, ["assisted", "natural"], "显示模式");
-  enums(p.ui.camera, ["overview", "tank", "leak", "pool", "top"], "镜头");
+  enums(p.ui.camera, ["overview", "tank", "leak", "pool", "top", "side", "back", "ignition", "interior", "vent"], "镜头");
   enums(p.ui.quality, ["low", "balanced", "high"], "画质");
   if (
     !Number.isInteger(p.ui.stage) ||

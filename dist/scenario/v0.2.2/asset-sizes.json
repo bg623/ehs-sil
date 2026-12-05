@@ -1,0 +1,22 @@
+[
+  {
+    "file": "app.mjs",
+    "bytes": 95762,
+    "gzipBytes": 29694
+  },
+  {
+    "file": "chunk-LUYSZ5Y4.mjs",
+    "bytes": 19723,
+    "gzipBytes": 6618
+  },
+  {
+    "file": "view-3d-SEGZD455.mjs",
+    "bytes": 704371,
+    "gzipBytes": 191667
+  },
+  {
+    "file": "worker.mjs",
+    "bytes": 12104,
+    "gzipBytes": 4814
+  }
+]

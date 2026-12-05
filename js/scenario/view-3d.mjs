@@ -7,6 +7,8 @@ import { VOLUME_SCENARIOS } from './rendering/volume-field.mjs';
 import { exportFrame as encodeFrame } from './export-frame.mjs';
 import { APP_VERSION } from './version.mjs';
 import { createDaylightEnvironment } from './rendering/volume-environment.mjs';
+import {definitionFor,toENU} from './kimi-four/contract.mjs';
+import {labelActive} from './label-state.mjs';
 
 let liveRenderers = 0;
 const enu = (p) => new THREE.Vector3(...worldToThree(p));
@@ -84,7 +86,7 @@ export function create3d(host, onFail = () => {}) {
     leaderNodes = [],
     equipmentBuilds = 0,
     activeCamera = "overview",
-    quality='balanced',cutaway=false,pressureVisible=false,labelDetail=false,
+    quality='balanced',cutaway=false,pressureVisible=false,cloudVisible=true,labelDetail=false,
     lastFrameMs=0,totalFrameMs=0;
   const counts = {
     createdGeometries: 0,
@@ -117,6 +119,7 @@ export function create3d(host, onFail = () => {}) {
     return {
       ...counts,
       ...volume.stats(),
+      ...(assembly?.renderStats?.()||{}),
       environment:environment.stats(),
       activeRenderTargets:disposed?0:3,
       geometries: renderer.info.memory.geometries,
@@ -146,8 +149,10 @@ export function create3d(host, onFail = () => {}) {
       "disposedGeometries",
     ])
       host.dataset[key] = String(values[key]);
-    host.dataset.quality=quality;host.dataset.renderer='volumetric-raymarch';host.dataset.raySteps=String(values.raySteps);host.dataset.renderTargets=String(values.activeRenderTargets);
+    host.dataset.quality=quality;host.dataset.renderer=values.renderer;host.dataset.raySteps=String(values.raySteps);host.dataset.renderTargets=String(values.activeRenderTargets);
     host.dataset.visualAdapter=values.visualAdapter;
+    host.dataset.cameraPreset=activeCamera;
+    host.dataset.cameraPosition=JSON.stringify(camera.position.toArray());
   }
   function updateLabels() {
     if (!spec || !frame) return;
@@ -196,6 +201,7 @@ export function create3d(host, onFail = () => {}) {
         node.textContent = descriptor.text;
       const show =
         labelsVisible &&
+        labelActive(descriptor,frame) &&
         (labelDetail||important.includes(i)) &&
         (!descriptor.show ||
           (descriptor.show === "leak" && frame.leakVisible) ||
@@ -244,7 +250,7 @@ export function create3d(host, onFail = () => {}) {
   function draw() {
     if (disposed || contextLost) return;
     const started=performance.now();
-    try{volume.render(scene,camera,assembly?.group.visible?spec:null,frame,{pressure:pressureVisible});}
+    try{if(spec?.visualAdapter==='kimi-four'&&assembly?.group.visible)volume.renderSupplier(scene,camera,assembly);else volume.render(scene,camera,assembly?.group.visible?spec:null,frame,{pressure:pressureVisible});}
     catch(error){contextLost=true;queueMicrotask(()=>onFail(`体积渲染不可用，已恢复2D：${error.message}`));return;}
     lastFrameMs=performance.now()-started;totalFrameMs+=lastFrameMs;
     frameCount++;
@@ -267,6 +273,7 @@ export function create3d(host, onFail = () => {}) {
   }
   function setCamera(name = "overview") {
     if (!spec || disposed) return false;
+    const requestedName=name;
     const { geometry: g, anchors: a, containment: c } = spec.equipment;
     const tank = a.tank,
       span = Math.max(c.lengthM, c.widthM, g.heightM * 1.6);
@@ -332,6 +339,13 @@ export function create3d(host, onFail = () => {}) {
       const selected=presets[name]||presets.overview;
       eye=toENU(selected.eye);target=toENU(selected.target);camera.up.set(0,1,0);
     }
+    if(spec.visualAdapter==='kimi-four'){
+      name=requestedName;
+      const d=definitionFor(spec.sceneId),alias={tank:'leak',pool:spec.sceneId==='confined-deflagration'?'vent':'side'};
+      const fallback=name==='back'?{position:d.cameras.overview.position.map((v,i)=>i===1?v:-v),target:d.cameras.overview.target}:d.cameras.overview;
+      const selected=d.cameras[name]||d.cameras[alias[name]]||fallback;
+      eye=toENU(selected.position);target=toENU(selected.target);camera.up.set(0,1,0);
+    }
     controls.target.copy(enu(target));
     camera.position.copy(enu(eye));
     controls.update();
@@ -346,6 +360,7 @@ export function create3d(host, onFail = () => {}) {
     leaderNodes = [];
     assembly?.dispose();
     assembly = null;
+    renderer.renderLists.dispose();
   }
   function update(nextSpec, nextFrame) {
     if (disposed) return;
@@ -410,11 +425,11 @@ export function create3d(host, onFail = () => {}) {
       camera.updateProjectionMatrix();
     }
     assembly.group.visible = true;
-    assembly.update(spec, frame,{cutaway});
+    assembly.update(spec, frame,{cutaway,pressure:pressureVisible,cloud:cloudVisible,quality});
     const lightAnchor=spec.sceneId==='pool-fire'?spec.equipment.anchors.poolCenter:spec.process?.nozzle?.position;
     if(lightAnchor)fireLight.position.copy(enu({...lightAnchor,z:lightAnchor.z+1.0}));
     fireLight.color.set(spec.material.id==='methanol'?0x72b8ff:0xffa053);
-    fireLight.intensity=(frame.fireIntensity??(frame.fireVisible?1:0))*(spec.material.id==='methanol'?(spec.visual.mode==='natural'?.15:.8):2.4);
+    fireLight.intensity=spec.visualAdapter==='kimi-four'?0:(frame.fireIntensity??(frame.fireVisible?1:0))*(spec.material.id==='methanol'?(spec.visual.mode==='natural'?.15:.8):2.4);
     if (typeof spec.visual.labelsVisible === "boolean")
       labelsVisible = spec.visual.labelsVisible;
     const mode =
@@ -458,8 +473,9 @@ export function create3d(host, onFail = () => {}) {
       updateLabels();
     },
     setLabelDetail(value){labelDetail=Boolean(value);updateLabels();},
-    setQuality(value){if(!QUALITY_PROFILES[value])throw Error('画质档无效');quality=value;volume.setQuality(value);resize();},
-    setCutaway(value){cutaway=Boolean(value);if(assembly&&spec)assembly.update(spec,frame,{cutaway});draw();},
+    setQuality(value){if(!QUALITY_PROFILES[value])throw Error('画质档无效');quality=value;volume.setQuality(value);if(spec)update(spec,frame);resize();},
+    setCutaway(value){cutaway=Boolean(value);if(spec)update(spec,frame);else draw();},
+    setCloudVisible(value){cloudVisible=Boolean(value);if(spec)update(spec,frame);else draw();},
     setPressureVisible(value){pressureVisible=Boolean(value);if(spec)update(spec,frame);else draw();},
     getCameraState(){return cameraState();},
     setOrbitAngle(degrees,elevation=23){
@@ -470,19 +486,19 @@ export function create3d(host, onFail = () => {}) {
       if(disposed||contextLost||!spec||!assembly?.group.visible)return Promise.reject(Error('当前3D场景不可导出'));
       const frozenSpec=structuredClone(spec),frozenFrame=structuredClone(frame),frozenCamera=camera.clone(),frozenLabels=structuredClone(assembly.labels),frozenDetail=labelDetail;
       const frozenImportant=frozenLabels.map((d,i)=>({d,i})).filter(({d})=>PRIMARY_LABEL_KEYS.has(d.key)||d.important).map(({i})=>i).slice(0,3);
-      const metadata={material:{id:frozenSpec.material.id,name:frozenSpec.material.name},scenario:{id:frozenSpec.sceneId,name:frozenSpec.scenario?.name||frozenSpec.sceneId},assisted:frozenSpec.visual.mode!=='natural',appVersion:APP_VERSION,visualAdapter:frozenSpec.visualAdapter||'native',progress:frozenFrame.progress,seed:frozenFrame.seed??1,noiseTime:frozenFrame.noiseTime,inputRevision:frozenSpec.inputRevision,quality,renderer:volume.stats().renderer,camera:cameraState(),cutaway,pressureAux:pressureVisible,labelDetail:frozenDetail};
+      const metadata={material:{id:frozenSpec.material.id,name:frozenSpec.material.name},scenario:{id:frozenSpec.sceneId,name:frozenSpec.scenario?.name||frozenSpec.sceneId},assisted:frozenSpec.visual.mode!=='natural',appVersion:APP_VERSION,visualAdapter:frozenSpec.visualAdapter||'native',progress:frozenFrame.progress,seed:frozenFrame.seed??1,noiseTime:frozenFrame.noiseTime,inputRevision:frozenSpec.inputRevision,quality,renderer:volume.stats().renderer,camera:cameraState(),cutaway,pressureAux:pressureVisible,cloudAux:cloudVisible,labelDetail:frozenDetail};
       return encodeFrame({...options,metadata,capture(width,height){
         const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,savedTarget=renderer.getRenderTarget();
         try{
           renderer.setPixelRatio(1);renderer.setSize(width,height,false);camera.aspect=width/height;camera.updateProjectionMatrix();volume.resize(width,height,true);
-          volume.render(scene,camera,frozenSpec,frozenFrame,{pressure:pressureVisible});
+          if(frozenSpec.visualAdapter==='kimi-four')volume.renderSupplier(scene,camera,assembly);else volume.render(scene,camera,frozenSpec,frozenFrame,{pressure:pressureVisible});
           const canvas=document.createElement('canvas');canvas.width=width;canvas.height=height;canvas.getContext('2d').drawImage(renderer.domElement,0,0);return canvas;
         }finally{
           renderer.setPixelRatio(ratio);renderer.setSize(size.x,size.y,false);camera.aspect=aspect;camera.updateProjectionMatrix();const physical=renderer.getDrawingBufferSize(new THREE.Vector2());volume.resize(physical.x,physical.y);renderer.setRenderTarget(savedTarget);draw();
         }
       },labelSnapshot(width,height){
         frozenCamera.aspect=width/height;frozenCamera.updateProjectionMatrix();frozenCamera.updateMatrixWorld();
-        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);const active=!d.show||(d.show==='leak'&&frozenFrame.leakVisible)||(d.show==='pool'&&frozenFrame.poolVisible)||(d.show==='cloud'&&frozenFrame.cloudGrowth>0)||(d.show==='fire'&&frozenFrame.fireIntensity>0)||(d.show==='vent'&&frozenFrame.ventIntensity>0);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&active&&projected.z>-1&&projected.z<1};});
+        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&labelActive(d,frozenFrame)&&projected.z>-1&&projected.z<1};});
       }});
     },
     stats,
