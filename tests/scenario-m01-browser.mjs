@@ -67,7 +67,7 @@ async function chooseMaterial(page,id) {
   await page.locator('#edit-material').click();await page.locator('#editor-dialog').waitFor();await page.locator('#panel-material-select').selectOption(id);await page.locator('#apply-change').click();await page.locator('#editor-dialog').waitFor({state:'hidden'});
 }
 async function loadPreset(page,id) {
-  const details=page.locator('#preset-gallery').locator('..');if(await details.getAttribute('open')===null)await details.locator('summary').click();
+  await page.locator('#preset-gallery').waitFor({state:'visible'});
   await page.locator(`[data-preset-id="${id}"]`).click();await page.locator('#editor-dialog').waitFor();assert.equal(await page.locator('#panel-preset-select').inputValue(),id);await page.locator('#apply-change').click();await page.locator('#editor-dialog').waitFor({state:'hidden'});
 }
 async function screenshot(page,name) {await host(page).evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));const png=await host(page).screenshot({path:path.join(out,name)});visualEvidence.push(imageContent(png,name));}

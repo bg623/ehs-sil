@@ -25,7 +25,7 @@ async function check(name,fn,options={}){
  }catch(e){checks.push({name,status:'failed',error:e.message});console.error('FAIL',name,e.message);await page?.screenshot({path:path.join(out,`failure-${checks.length}.png`),fullPage:true}).catch(()=>{});}
  finally{video=page?.video();await context?.close();if(options.record&&video)await video.saveAs(path.join(out,options.record+'-actual-playback.webm'));}
 }
-async function load(p,item){const details=p.locator('#preset-gallery').locator('..');if((await details.getAttribute('open'))===null)await details.locator('summary').click();await p.locator(`[data-preset-id="${item.id}"]`).click();await p.locator('#editor-dialog').waitFor();assert.equal(await p.locator('#panel-preset-select').inputValue(),item.id);await p.locator('#apply-change').click();await p.locator('#editor-dialog').waitFor({state:'hidden'});}
+async function load(p,item){await p.locator('#preset-gallery').waitFor({state:'visible'});await p.locator(`[data-preset-id="${item.id}"]`).click();await p.locator('#editor-dialog').waitFor();assert.equal(await p.locator('#panel-preset-select').inputValue(),item.id);await p.locator('#apply-change').click();await p.locator('#editor-dialog').waitFor({state:'hidden'});}
 // Independent expected paths for these fixed full presets; do not accept any
 // renderer merely because the application reported it.
 const expectedRenderer=item=>item.scenario==='pool-fire'?'webgl2-density-emission-raymarch':'kimi-raymarch-opaque-depth';

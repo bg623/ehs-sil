@@ -1,0 +1,56 @@
+/* UI-only addition. Published v0.2.2 runtime remains immutable. */
+.sc-main .sc-gallery-always-open {
+  padding: 14px 12px 12px;
+}
+.sc-gallery-always-open .sc-gallery-heading {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 6px 20px;
+  padding: 0 4px 12px;
+}
+.sc-gallery-always-open .sc-gallery-heading h2 {
+  margin: 0;
+  font-size: 1.125rem;
+  line-height: 1.4;
+}
+.sc-gallery-always-open .sc-gallery-heading p {
+  margin: 0;
+  color: var(--color-text-secondary);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.sc-gallery-always-open .sc-preset-gallery {
+  padding: 0;
+  gap: 10px;
+}
+.sc-main .sc-gallery-always-open .sc-preset-card {
+  min-width: 0;
+  align-content: start;
+}
+.sc-gallery-always-open .sc-preset-card b {
+  color: inherit;
+  font-size: 1rem;
+  line-height: 1.45;
+}
+.sc-gallery-always-open .sc-preset-card small {
+  color: inherit;
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.sc-main .sc-gallery-always-open .sc-preset-card:hover,
+.sc-main .sc-gallery-always-open .sc-preset-card:focus-visible {
+  color: #214d42;
+  background: #e7f0e8;
+  border-color: #28634e;
+}
+.sc-main .sc-gallery-always-open .sc-preset-card:focus-visible {
+  outline: 3px solid #28634e;
+  outline-offset: 3px;
+}
+@media (max-width: 680px) {
+  .sc-main .sc-gallery-always-open { padding: 12px 10px; }
+  .sc-gallery-always-open .sc-gallery-heading { padding: 0 0 10px; }
+  .sc-gallery-always-open .sc-preset-gallery { gap: 8px; }
+}

@@ -21,6 +21,7 @@
     <link rel="stylesheet" href="../css/style.css?v=2.1.0" />
     <link rel="stylesheet" href="../css/tool-guidance.css?v=20261006" />
     <link rel="stylesheet" href="../dist/scenario/v0.2.2/style.css" />
+    <link rel="stylesheet" href="../css/scenario-gallery-20261205.css" />
     <script type="module" src="../dist/scenario/v0.2.2/app.mjs"></script>
     <script src="../js/tool-guidance.js?v=20261117" defer></script>
   </head>
@@ -85,10 +86,13 @@
               <span id="save-status" role="status" aria-live="polite"></span>
             </div>
           </div>
-          <details class="sc-gallery-wrap">
-            <summary>选择完整演示 <span>会明确载入物料、设备与工况；原草稿保留</span></summary>
+          <section class="sc-gallery-wrap sc-gallery-always-open" aria-labelledby="scenario-gallery-title">
+            <div class="sc-gallery-heading">
+              <h2 id="scenario-gallery-title">选择完整演示</h2>
+              <p>点击场景卡片查看条件并载入；原草稿与冻结 A 保留。</p>
+            </div>
             <div id="preset-gallery" class="sc-preset-gallery" aria-label="完整场景示例"></div>
-          </details>
+          </section>
           <div class="sc-layout" id="scene-layout">
             <aside class="sc-panel sc-conditions" id="conditions-sidebar" hidden>
               <h2>常用条件</h2>
