@@ -1,6 +1,6 @@
 # V0.2.2 四场景融合回退
 
-发布候选，不等于准予发布。当前生产仍为V0.2.1；首页与其他工具不变。
+2026-12-05 已发布 V0.2.2；首页与其他工具不变。实际备份 SHA256 和回退步骤见 [正式发布记录](production-v022-20261205.md)。以下为原发布顺序与回退原则。
 
 1. 发布前从公网GET备份真实 `tools/scenario-workbench.html` 字节、SHA256及Content-Type/Cache-Control/ETag/Last-Modified，保存到私有运维材料。不可用Git版本冒充生产备份。
 2. 先上传新 `dist/scenario/v0.2.2/` 清单内全部对象并核验哈希/MIME，然后才允许更新工具HTML，HTML为 `text/html; charset=utf-8` 和 `no-cache`。不上传源码、tests、参考项目或用户草稿。

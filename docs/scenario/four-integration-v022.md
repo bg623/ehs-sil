@@ -1,5 +1,7 @@
 # 四类Kimi事故场景融合 V0.2.2 / 2026-12-04
 
+> 历史预览记录。2026-12-05 已补验收并发布 V0.2.2，见 [正式发布记录](production-v022-20261205.md)；以下未完成列表不代表当前状态。
+
 ## 基线与范围
 
 分支 `feat/scenario-four-kimi-20261204`，来自 `5a4538e810262acb9ea1f70ced5ae46adbe39c82`。线上工具GET确认引用V0.2.1。只增量接入原有jet-fire、flash-fire、vce、confined-deflagration，不改首页、会员、工程模型及审核权限。
