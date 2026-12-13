@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { smooth } from '../config.js';
+import { cabinetCues } from '../../visual-cues.mjs';
 
 const tempCamera = new THREE.Vector3();
 const vertexShader = /* glsl */`
@@ -15,6 +16,9 @@ const fragmentShader = /* glsl */`
   uniform vec3 uCamLocal;
   uniform vec3 uHalf;
   uniform vec3 uOrigin;
+  uniform vec3 uNormal;
+  uniform vec3 uOpening;
+  uniform float uBridge;
   uniform float uTime;
   uniform float uAssist;
   uniform float uCloudEnabled;
@@ -44,35 +48,46 @@ const fragmentShader = /* glsl */`
     vec3 q=p/uHalf;
     float n=fbm(p*2.15+vec3(0.0,-uTime*0.65,4.0));
     float shape=smoothstep(-0.08,0.20,uCloud*1.14-length(q*vec3(1.0,1.0,1.0))+(n-0.5)*0.28);
-    if(shape<0.002) return vec4(0.0);
+    if(shape<.002 && uBridge<.001) return vec4(0.);
     float dist=length((p-uOrigin)*vec3(1.0,0.92,1.0))+(n-0.5)*0.26;
-    float front=exp(-pow((dist-uFront)/0.32,2.0));
+    float band=(dist-uFront)/.29;
+    float front=exp(-band*band);
     float unburned=smoothstep(uFront-0.10,uFront+0.28,dist);
     float cloudD=shape*unburned*(0.07+n*0.08)*uAssist*uCloudEnabled;
-    float frontD=shape*front*uLife*(2.1+n*1.5);
-    float rolling=shape*(1.0-unburned)*uMain*smoothstep(0.43,0.76,n)*1.05;
+    float fine=noise3(p*6.4+vec3(0.,-uTime*1.6,1.3));
+    float frontD=shape*front*uLife*(.55+n*1.86)*smoothstep(.12,.62,fine);
+    float rolling=shape*(1.0-unburned)*uMain*smoothstep(.34,.73,n)*1.37;
+    vec3 throat=p-uOpening;
+    float link=(1.-smoothstep(.08,.51,length(throat.xy)))*smoothstep(-1.19,-.36,throat.z);
+    rolling+=uBridge*link*(.78+n)*1.95;
     vec3 cloudColor=vec3(0.30,0.66,0.72);
-    vec3 fireColor=mix(vec3(1.0,0.10,0.008),vec3(1.0,0.68,0.18),n)*1.75;
+    vec3 fireColor=mix(vec3(1.15,.064,.006),vec3(2.3,1.05,.19),smoothstep(.26,.77,.5*(fine+n)));
     float total=cloudD+frontD+rolling;
     vec3 color=(cloudColor*cloudD+fireColor*(frontD+rolling))/max(total,0.0001);
     return vec4(color,total);
   }
   vec4 ventField(vec3 p) {
-    float s=p.z-uOrigin.z;
-    float lengthNow=4.15*uGrowth;
-    if(s<0.0 || s>lengthNow || uLife<0.002) return vec4(0.0);
-    float far=clamp(s/4.15,0.0,1.0);
-    float n=fbm(vec3(p.x*2.4,p.y*2.2,s*1.45-uTime*2.1));
-    float centerY=uOrigin.y+s*0.08+s*s*0.035+(n-0.5)*0.25*far;
-    float centerX=uOrigin.x+sin(s*2.3-uTime*1.8)*0.09*far;
-    float radial=length(vec2(p.x-centerX,p.y-centerY));
-    float radius=(0.16+s*0.075+s*s*0.012)*(0.84+n*0.40);
-    float body=smoothstep(radius,radius*0.22,radial);
-    float root=smoothstep(0.0,0.15,s);
-    float tip=1.0-smoothstep(max(0.0,lengthNow-0.65),lengthNow,s);
-    float d=body*root*tip*uLife*(1.2+n*1.1)*mix(1.0,smoothstep(0.22,0.72,n),far*0.65);
-    float core=1.0-smoothstep(0.0,max(radius,0.02)*0.7,radial);
-    vec3 color=mix(vec3(1.0,0.22,0.025),vec3(1.0,0.86,0.43),core)* (1.65+n*0.65);
+    vec3 q=p-uOrigin;
+    float s=dot(q,uNormal);
+    // Ease the authored plume tip inside the full side-camera composition.
+    // Keep the throat and the initial emergence fixed; only taper the tail.
+    float extent=4.15*uGrowth-.88*smoothstep(.48,1.,uGrowth);
+    if(s<-.48 || s>extent || uLife<.002) return vec4(0.);
+    float t=max(s,0.)/3.27;
+    float n=fbm(vec3(q.x*3.4,q.y*3.2,s*1.75-uTime*2.1));
+    float fine=noise3(vec3(q.xy*6.4,s*3.9-uTime*3.4));
+    // Overlap the internal core inside the aperture; allow the tip to rise outside.
+    vec2 offset=q.xy-vec2(.15*sin(s*2.7-uTime*1.4)*t,t*(.29+.58*t)+t*(n-.5)*.52);
+    float radius=(.302+.39*t+.24*t*t)*mix(.94,.56+n*.90,smoothstep(.03,.46,t));
+    float radial=length(offset*vec2(1.03,.9))/max(.02,radius);
+    float tail=smoothstep(.31,.98,s/max(extent,.001));
+    float body=1.-smoothstep(.24,1.08,radial*(1.+tail*(1.6-1.5*n)));
+    float root=smoothstep(-.48,-.16,s);
+    float tip=1.-smoothstep(max(.0,extent-.25-.82*t),extent,s+tail*(.51-n)*.53);
+    float breakup=mix(1.,smoothstep(.28,.74,n*.55+fine*.45),smoothstep(.02,.64,t));
+    float d=body*root*tip*uLife*(2.9+fine*2.4)*breakup;
+    float core=1.-smoothstep(.05,.84,radial);
+    vec3 color=mix(vec3(1.15,.086,.006),vec3(2.5,1.36,.29),core)*(.71+fine*.71);
     return vec4(color,d);
   }
   void main() {
@@ -104,6 +119,7 @@ function volume(name, mode, half, center, origin) {
   const uniforms = {
     uCamLocal: { value: new THREE.Vector3() }, uHalf: { value: new THREE.Vector3(...half) },
     uOrigin: { value: new THREE.Vector3(...origin) }, uTime: { value: 0 }, uAssist: { value: 1 },
+    uOpening:{value:new THREE.Vector3()},uNormal:{value:new THREE.Vector3()},uBridge:{value:0},
     uCloudEnabled: { value: 1 }, uCloud: { value: 0 }, uLife: { value: 0 }, uGrowth: { value: 0 },
     uFront: { value: -1 }, uMain: { value: 0 }, uMode: { value: mode }, uSteps: { value: 40 },
   };
@@ -120,11 +136,12 @@ export function createCabinetEffects(equipment) {
   const group = new THREE.Group();
   group.name = 'D01_AccidentEffects';
   const internalCenter = [0, 1.58, 0];
-  const ignition = [0.34, 1.30, 0.20];
+  const {Anchor_Ignition:ignition,Anchor_Vent:vent}=equipment.userData.anchors;
   const internal = volume('D01_InternalDeflagrationVolume', 0, [1.08, 1.32, 0.86], internalCenter, ignition.map((v,i)=>v-internalCenter[i]));
   const ventCenter = [0, 2.12, 3.30];
-  const vent = [0, 1.80, 1.04];
-  const external = volume('D01_VentDirectionalFlameVolume', 1, [1.45, 1.38, 2.55], ventCenter, vent.map((v,i)=>v-ventCenter[i]));
+  const external = volume('D01_VentDirectionalFlameVolume', 1, [1.45, 1.88, 2.78], ventCenter, vent.map((v,i)=>v-ventCenter[i]));
+  internal.uniforms.uOpening.value.fromArray(vent).sub(internal.mesh.position);
+  external.uniforms.uNormal.value.fromArray(equipment.userData.ventDirection).normalize();
   group.add(internal.mesh, external.mesh);
 
   const sparkMaterial = new THREE.MeshBasicMaterial({ color: 0xffe6a3, transparent: true, opacity: 0, depthWrite: false });
@@ -143,35 +160,29 @@ export function createCabinetEffects(equipment) {
     updateCamera(camera){
       for(const v of volumes){
         v.mesh.updateWorldMatrix(true,false); tempCamera.copy(camera.position); v.mesh.worldToLocal(tempCamera); v.uniforms.uCamLocal.value.copy(tempCamera);
-        const half=v.uniforms.uHalf.value;
-        const inside=Math.abs(tempCamera.x)<half.x&&Math.abs(tempCamera.y)<half.y&&Math.abs(tempCamera.z)<half.z;
-        const side=inside?THREE.BackSide:THREE.FrontSide;
-        if(v.material.side!==side){ v.material.side=side; v.material.needsUpdate=true; }
+
       }
     },
     sample(p){
-      const cloud=smooth(0.0,0.155,p);
-      const internalLife=smooth(0.16,0.205,p)*(1-smooth(0.80,0.99,p)*0.94);
-      const internalMain=smooth(0.27,0.42,p)*(1-smooth(0.60,0.84,p));
-      const externalLife=smooth(0.555,0.62,p)*(1-smooth(0.80,0.995,p)*0.96);
-      const externalGrowth=smooth(0.555,0.70,p)*(1-smooth(0.82,1.0,p)*0.88);
-      const panelOpen=smooth(0.44,0.575,p);
+      const {cloud,interior:internalLife,roll:internalMain,vent:externalLife,
+        reach:externalGrowth,opening:panelOpen,front,bridge}=cabinetCues(p);
       equipment.userData.setPanelProgress(panelOpen*1.78);
       for(const v of volumes){
         v.uniforms.uTime.value=p*22; v.uniforms.uAssist.value=assisted?1:0; v.uniforms.uCloudEnabled.value=cloudEnabled?1:0;
       }
       internal.uniforms.uCloud.value=cloud;
       internal.uniforms.uLife.value=internalLife;
-      internal.uniforms.uFront.value=-0.1+smooth(0.17,0.51,p)*3.0;
+      internal.uniforms.uFront.value=front;
+      internal.uniforms.uBridge.value=bridge;
       internal.uniforms.uMain.value=internalMain;
-      internal.mesh.visible=cloud>0.002 && p<0.995;
+      internal.mesh.visible=cloud>.002 && ((p<.512 && assisted && cloudEnabled) || internalLife>.001 || bridge>.001);
       external.uniforms.uLife.value=externalLife;
-      external.uniforms.uGrowth.value=Math.max(0.02,externalGrowth);
+      external.uniforms.uGrowth.value=externalGrowth;
       external.mesh.visible=externalLife>0.002;
       spark.visible=p>=0.155&&p<=0.25;
       sparkMaterial.opacity=smooth(0.155,0.18,p)*(1-smooth(0.21,0.25,p));
-      internalLight.intensity=internalLife*(0.8+internalMain*2.0)*(assisted?1:0.65);
-      ventLight.intensity=externalLife*(assisted?3.0:1.5);
+      internalLight.intensity=internalLife*(.68+internalMain*2.55);
+      ventLight.intensity=externalLife*3.45;
     },
     dispose(){
       group.traverse((object)=>{

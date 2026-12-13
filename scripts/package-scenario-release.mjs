@@ -6,6 +6,7 @@ import { execFileSync } from 'node:child_process';
 import assert from 'node:assert/strict';
 import { APP_VERSION, SCHEMA_VERSION, DATA_VERSION } from '../js/scenario/version.mjs';
 import { makeNoiseVolume, NOISE_SIZE, NOISE_SEED, NOISE_VERSION } from '../js/scenario/rendering/noise-data.mjs';
+import { verifyProductionSnapshot, checkRuntimeChanges, verifyRuntimeImports } from './scenario-release-audit.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const args = process.argv.slice(2);
@@ -19,10 +20,13 @@ const git = (...arguments_) => execFileSync('git', arguments_, { cwd: root, enco
 const sha = (bytes) => createHash('sha256').update(bytes).digest('hex');
 const SHA_PATTERN = /^[a-f0-9]{40}$/;
 
-// Rechecked by GitHub GET on 2026-11-25; preserve the later article-route fix.
-// Public object backups are still required: GitHub is not the OSS origin.
-const PRODUCTION_COMMIT = '5a4538e810262acb9ea1f70ced5ae46adbe39c82';
-const PRODUCTION_TREE = '30e1c06ef83a3971b3ac0ee64e5c52ea15109432';
+// Verified 2026-12-13: GitHub main and a separate GET of the OSS-backed public
+// page, including the always-visible gallery. A Git checkout is not a backup.
+const PRODUCTION_COMMIT = '4a9b3785118ec42ea27daf9f1ac9a962483f6ab4';
+const PRODUCTION_TREE = '3230426df1b002982181061cdd13e1af6687456f';
+const PRODUCTION_HTML = 'ef30515a1dbf246d765454d76e80dd357de4efa351647224819029d00fb53ff3';
+const PREVIOUS_VERSION = '0.2.2';
+const entry = 'tools/scenario-workbench.html';
 const version = arg('--version', APP_VERSION);
 assert.equal(version, APP_VERSION, 'Requested release version differs from the application');
 assert.equal(git('status', '--porcelain'), '', 'Commit all reviewed changes before packaging a release');
@@ -38,12 +42,26 @@ if (releaseCommit !== localCommit) {
 } else if (args.includes('--source-tree')) {
   assert.equal(arg('--source-tree'), sourceTree, 'Supplied source tree does not match local HEAD');
 }
-const baseline = arg('--baseline', git('rev-list', '--max-parents=0', 'HEAD'));
+const baseline = arg('--baseline', PRODUCTION_COMMIT);
+assert.match(baseline, SHA_PATTERN);
+assert.equal(baseline, PRODUCTION_COMMIT, 'Release requires the audited production commit');
+git('merge-base', '--is-ancestor', baseline, localCommit);
 const baselineTree = git('rev-parse', `${baseline}^{tree}`);
 assert.equal(arg('--upstream-base', PRODUCTION_COMMIT), PRODUCTION_COMMIT,
   'Production source baseline changed; refresh the production audit before packaging');
 assert.equal(baselineTree, PRODUCTION_TREE,
   'Packaging baseline is not the verified production main tree');
+const rollbackDirectory = arg('--rollback-dir');
+assert.ok(rollbackDirectory, 'Pass --rollback-dir with the real public scenario-workbench.html and headers.txt');
+const backup = path.resolve(root, rollbackDirectory);
+const previousHtml = await fs.readFile(path.join(backup, 'scenario-workbench.html'));
+const productionSnapshot = verifyProductionSnapshot(
+  previousHtml,
+  await fs.readFile(path.join(backup, 'headers.txt'), 'utf8'),
+  PREVIOUS_VERSION, PRODUCTION_HTML,
+);
+assert.equal(sha(execFileSync('git', ['show', `${baseline}:${entry}`], {cwd: root})), productionSnapshot.sha256,
+  'Reviewed baseline HTML is no longer the production backup');
 
 const out = path.resolve(root, arg('--out', `release-candidate/scenario-${version}`));
 try {
@@ -52,9 +70,10 @@ try {
   if (error.code !== 'ENOENT') throw error;
 }
 const runtime = `dist/scenario/v${version}`;
-const oldResourceDirectories = ['dist/scenario/v0.1.0/', 'dist/scenario/v0.1.1/', 'dist/scenario/v0.2.0/', 'dist/scenario/v0.2.1/'];
+const oldResourceDirectories = git('ls-tree', '-d', '--name-only', `${baseline}:dist/scenario`)
+  .split('\n').filter(Boolean).map(name => `dist/scenario/${name}/`);
+assert.ok(oldResourceDirectories.includes(`dist/scenario/v${PREVIOUS_VERSION}/`));
 assert.ok(!oldResourceDirectories.includes(`${runtime}/`), 'Never overwrite an existing immutable runtime');
-const entry = 'tools/scenario-workbench.html';
 const publicPath = (file) => !/(?:node_modules|test-results|release-candidate|sandbox|protected)/.test(file) && (
   /^(?:index\.html|sitemap\.xml|robots\.txt)$/.test(file) ||
   /^(?:tools|topics|articles|products|dashboard)\/[^/]+\.html$/.test(file) ||
@@ -62,9 +81,11 @@ const publicPath = (file) => !/(?:node_modules|test-results|release-candidate|sa
   (/^css\/[^/]+\.css$/.test(file) && file !== 'css/scenario-workbench.css') ||
   /^data\/[^/]+\.json$/.test(file) || /^assets\//.test(file)
 );
-const changes = [...new Set(git('diff', '--name-only', baseline, 'HEAD').split('\n').filter(Boolean))];
+const changes = [...new Set(git('diff', '--no-renames', '--name-only', baseline, 'HEAD').split('\n').filter(Boolean))];
+checkRuntimeChanges(changes, runtime, oldResourceDirectories);
 const changed = changes.filter(publicPath);
-const files = new Set([entry, ...changed]);
+assert.deepEqual(changed, [entry], 'Only the workbench HTML may replace an existing public object');
+const files = new Set([entry]);
 async function collectRuntime(directory) {
   for (const item of await fs.readdir(path.join(root, directory), { withFileTypes: true })) {
     const file = `${directory}/${item.name}`;
@@ -124,11 +145,26 @@ for (const name of requiredData) {
     assert.equal(JSON.parse(bytes.get(file)).dataVersion, DATA_VERSION, `Mixed data version: ${name}`);
   }
 }
-for (const name of ['app.mjs', 'worker.mjs', 'style.css', 'THIRD_PARTY_NOTICES.txt', 'assets-manifest.json']) {
+const requiredRuntime = ['app.mjs', 'worker.mjs', 'style.css', 'THIRD_PARTY_NOTICES.txt', 'asset-sizes.json', 'assets-manifest.json'];
+for (const name of requiredRuntime) {
   assert.ok(files.has(`${runtime}/${name}`), `Missing required runtime file: ${name}`);
+}
+for (const file of files) {
+  if (file === entry) continue;
+  const name = file.slice(runtime.length + 1);
+  assert.ok(requiredRuntime.includes(name) || requiredData.some(data => name === `data/${data}`)
+    || /^(?:view-3d|chunk)-[A-Z0-9]+\.mjs$/.test(name), `Unreviewed runtime object: ${file}`);
 }
 assert.deepEqual(bytes.get(`${runtime}/style.css`), await readRegular('css/scenario-workbench.css'),
   'Built stylesheet differs from the reviewed source');
+const pkg = JSON.parse(await readRegular('build/scenario/package.json'));
+const lock = JSON.parse(await readRegular('build/scenario/package-lock.json'));
+for (const value of [pkg.version, lock.version, lock.packages[''].version]) assert.equal(value, version);
+const notices = bytes.get(`${runtime}/THIRD_PARTY_NOTICES.txt`).toString();
+for (const required of [`Three.js ${pkg.dependencies.three}`, 'The MIT License', 'Permission is hereby granted',
+  'M01 methanol visual adapter', 'J01/F01/E01/D01: Kimi V2']) {
+  assert.ok(notices.includes(required), `Missing attribution: ${required}`);
+}
 const cap = JSON.parse(bytes.get(`${runtime}/data/capabilities.json`));
 assert.equal(cap.screeningEnabled, false);
 assert.equal(cap.releaseKind, 'teaching');
@@ -172,9 +208,10 @@ const runtimeAssetPaths = [...files].filter(file => file.startsWith(`${runtime}/
 assert.deepEqual([...assetPaths].sort(), runtimeAssetPaths.sort(), 'Asset inventory does not exactly match the runtime');
 assert.ok(Array.isArray(assets.proceduralAssets), 'Procedural asset inventory is missing');
 assert.deepEqual(assets.proceduralAssets.map(asset=>asset.assetId).sort(),
-  ['procedural-noise-r8','industrial-pbr-surfaces','liquid-release-surface','industrial-geometry','daylight-environment','m01-equipment','m01-materials','m01-release','m01-config','m01-contract','m01-assembly','m01-flame-field',...['contract.mjs','assembly.mjs','vendor/config.js','vendor/materials.js','vendor/environment.js','vendor/scenarios/definitions.js','vendor/scenarios/runtime.js','vendor/scenarios/rack-equipment.js','vendor/scenarios/rack-effects.js','vendor/scenarios/cabinet-equipment.js','vendor/scenarios/cabinet-effects.js'].map(s=>'four-'+s.replaceAll('/','-').replace(/\.(mjs|js)$/,''))].sort(),
+  ['procedural-noise-r8','industrial-pbr-surfaces','liquid-release-surface','industrial-geometry','daylight-environment','four-visual-cues','m01-equipment','m01-materials','m01-release','m01-config','m01-contract','m01-assembly','m01-flame-field',...['contract.mjs','assembly.mjs','vendor/config.js','vendor/materials.js','vendor/environment.js','vendor/scenarios/definitions.js','vendor/scenarios/runtime.js','vendor/scenarios/rack-equipment.js','vendor/scenarios/rack-effects.js','vendor/scenarios/cabinet-equipment.js','vendor/scenarios/cabinet-effects.js'].map(s=>'four-'+s.replaceAll('/','-').replace(/\.(mjs|js)$/,''))].sort(),
   'Procedural asset inventory must cover every authored visual component');
 for (const asset of assets.proceduralAssets) {
+  if (asset.assetId !== 'procedural-noise-r8') assert.equal(asset.version, version, `Mixed asset version: ${asset.assetId}`);
   assert.equal(asset.sourceHash,sha(await readRegular(asset.source)),`Procedural source fingerprint differs: ${asset.assetId}`);
   assert.ok(asset.creator && asset.license && asset.visualValidity, `Procedural provenance is missing: ${asset.assetId}`);
 }
@@ -220,6 +257,11 @@ async function requireReference(reference, from, { runtimeOnly = false } = {}) {
 const html = bytes.get(entry).toString();
 assert.ok(html.includes(`data-scenario-app-version="${APP_VERSION}"`));
 assert.ok(html.includes(`../${runtime}/app.mjs`));
+assert.ok(html.includes(`../${runtime}/style.css`));
+assert.ok(html.includes(`toolId=scenario-workbench&amp;version=${version}`));
+const csp = text => text.match(/<meta\s+http-equiv="Content-Security-Policy"\s+content="([^"]+)"/i)?.[1];
+assert.ok(csp(html) && csp(html) === csp(previousHtml.toString()),
+  'Do not change the production Content Security Policy in a visual release');
 assert.ok(oldResourceDirectories.every(directory => !html.includes(`/${directory.split('/').at(-2)}/`)),
   'New tool HTML still references an older runtime');
 for (const match of html.matchAll(/<(script|link|img|source)\b[^>]*>/gi)) {
@@ -230,12 +272,7 @@ for (const match of html.matchAll(/<(script|link|img|source)\b[^>]*>/gi)) {
   await requireReference(reference, entry, { runtimeOnly: true });
 }
 
-for (const file of [...files].filter((name) => name.endsWith('.mjs'))) {
-  const text = bytes.get(file).toString();
-  for (const match of text.matchAll(/(?:from|import\()\s*["'](\.\/[^"']+\.mjs)["']/g)) {
-    await requireReference(match[1], file, { runtimeOnly: true });
-  }
-}
+const moduleSizes = verifyRuntimeImports(runtime, bytes);
 const workerReferences = [...bytes.get(`${runtime}/app.mjs`).toString()
   .matchAll(/new\s+Worker\(\s*["']([^"']+)["']/g)];
 assert.ok(workerReferences.length, 'No explicit same-origin Worker reference was found');
@@ -263,7 +300,7 @@ for (const file of [...prerequisites].filter((name) => !files.has(name)).sort())
   prerequisiteHashes.push({ path: file, sha256: sha(content), sizeBytes: content.length, contentType: mimeFor(file) });
 }
 const existsAtBaseline = (file) => Boolean(git('ls-tree', baseline, '--', file));
-const rollbackBytes = await readRegular('docs/scenario/rollback-v022.md');
+const rollbackBytes = await readRegular('docs/scenario/rollback-v023.md');
 
 const manifest = {
   releaseId: `scenario-${version}`, sourceCommit: releaseCommit, sourceTree, localCommit,
@@ -274,6 +311,8 @@ const manifest = {
   modelStates: models, files: [], overwriteObjects: changed.filter(existsAtBaseline),
   newToolObject: existsAtBaseline(entry) ? null : entry,
   oldResourceDirectories,
+  productionSnapshot: { path: entry, ...productionSnapshot },
+  moduleSizes,
   assetsManifest: { path: assetsManifestPath, sha256: sha(bytes.get(assetsManifestPath)), objects: assets.objects.length },
   proceduralNoise: { assetId: noiseAsset.assetId, version: NOISE_VERSION, seed: NOISE_SEED,
     decodedBytes: proceduralNoiseBytes.byteLength, sha256: sha(proceduralNoiseBytes), sourceHash: noiseAsset.sourceHash },
@@ -292,7 +331,7 @@ for (const file of [...files].sort()) {
     path: file, targetKey: file, sha256: sha(content), sizeBytes: content.length,
     contentType: mimeFor(file),
     cacheControl: file.startsWith(`${runtime}/`) ? 'public, max-age=31536000, immutable' : 'no-cache',
-    phase: file.startsWith(`${runtime}/`) ? 1 : file === entry ? 2 : file === 'sitemap.xml' ? 4 : 3,
+    phase: file === entry ? 2 : 1,
   });
 }
 async function outputFiles(directory, prefix = '') {
@@ -319,12 +358,12 @@ await fs.writeFile(path.join(out, 'README.md'), `# Scenario ${version} 发布候
 
 教学版，screeningEnabled=false；源码 ${releaseCommit}，sourceTree ${sourceTree}。
 
-本包 ${files.size} 个公开运行对象，按 manifest.phase 资源→工具HTML→实际变动入口→sitemap 发布，逐项核验 hash/MIME。
-清单相对已核对的生产 main ${PRODUCTION_COMMIT} 文件树生成，不以未发布的 V0.1.0 或 V0.1.1 为生产基线。
+本包 ${files.size} 个公开运行对象。先核实新版路径未占用，按 manifest.phase 上传新版本资源并逐项核验 SHA256/MIME/缓存，再更新工具 HTML；不覆盖其他页面或站点地图。
+生产源码基准 ${PRODUCTION_COMMIT}，实际 V${PREVIOUS_VERSION} 页面 SHA256 ${productionSnapshot.sha256}。若切换前重新 GET 与备份不一致，停止发布并复核。
 
 只上传 public 中 manifest 指定文件；不整体同步仓库。QA、源码、docs、用户项目和凭据不在公开包。
 共享前置依赖仅记录本地来源哈希，上传前还需核对其实际生产字节，不擅自覆盖。
-旧 v0.1.0、v0.1.1 与 v0.2.0 资源保持原样。上传前备份 overwriteObjects 的真实字节和元数据；线上当前V0.2.0工具须按真实字节和响应元数据备份，详见 rollback.md。
+旧版运行目录全部原样保留。真实 HTML 和响应头单独保存于私有回滚目录；仅在需要时按 rollback.md 恢复，并验证 V${PREVIOUS_VERSION} 工具可用。
 assets-manifest逐一覆盖运行对象（清单自身除外），并校验真实hash/MIME/size；64³ R8程序噪声解码262144字节，其哈希已从确定性源码实际生成复核，不是网络资源或工程场。
 `);
 console.log(JSON.stringify({

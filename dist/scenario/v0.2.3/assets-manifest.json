@@ -1,0 +1,445 @@
+{
+  "version": "0.2.3",
+  "rendering": "procedural volumetric visual model; not industrial CFD",
+  "thirdPartyArtwork": [],
+  "blenderBake": "not_run",
+  "externalTextures": false,
+  "objects": [
+    {
+      "path": "THIRD_PARTY_NOTICES.txt",
+      "sha256": "515e679d5aba945cfdefb78c6033527cc6581ecf67282caad6c81e455ed04721",
+      "sizeBytes": 1732,
+      "contentType": "text/plain; charset=utf-8",
+      "purpose": "样式、许可或构建记录",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "app.mjs",
+      "sha256": "242216d0ea707de2c6b2205459226b91ed2ea864416ba5392e788581984b6386",
+      "sizeBytes": 95837,
+      "contentType": "text/javascript; charset=utf-8",
+      "purpose": "浏览器程序与体积渲染",
+      "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
+    },
+    {
+      "path": "asset-sizes.json",
+      "sha256": "e7fcc71488b8cc0f742e93ad8ba8fc7950d01a514b05a498eeb7fc00db74cf6e",
+      "sizeBytes": 329,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "样式、许可或构建记录",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "chunk-HAR2SBAH.mjs",
+      "sha256": "1b91855da231b37a33556b653206d9051860394dff302640feed0796add7ede7",
+      "sizeBytes": 19746,
+      "contentType": "text/javascript; charset=utf-8",
+      "purpose": "浏览器程序与体积渲染",
+      "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
+    },
+    {
+      "path": "data/capabilities.json",
+      "sha256": "9cbb1aeaef304d2aa23259aac9a9d7d9d918ad3c72cb62405594f887ebd5c0d7",
+      "sizeBytes": 441,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/chemicals.json",
+      "sha256": "6286710591edabc1ffcf66a774aff5f865865958db7b1a689a4ff34d36284922",
+      "sizeBytes": 2841,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/equipment.json",
+      "sha256": "ee9553054d8c66f623dcf20d6fd642975005b628af26c760720b00c771fad2ac",
+      "sizeBytes": 2387,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/model-registry.json",
+      "sha256": "61b493d14c4a3e3b52612be10bea286a446ade78c73b38275c84d2bf632c3462",
+      "sizeBytes": 1024,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/presets.json",
+      "sha256": "64c641f35a4684ea835355054522f0101fc525252f9bfc73e7d8a8350ab24bb7",
+      "sizeBytes": 7444,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/scenarios.json",
+      "sha256": "1e40ec48bd4f3bc0696d54266eac8c73c4600a98a7b8a13152833b54856eba43",
+      "sizeBytes": 20601,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/source-manifest.json",
+      "sha256": "973d6727b4e79c40d964a897606aa249bde2e30dfb602a1f630f55a565171181",
+      "sizeBytes": 13612,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "data/visual-profiles.json",
+      "sha256": "334df343ae09918b0e264db075f921bd61a6da4cf424e7e5c1e6e0ad6d8d6593",
+      "sizeBytes": 2311,
+      "contentType": "application/json; charset=utf-8",
+      "purpose": "场景与定性来源配置",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "style.css",
+      "sha256": "63024dfb914626f7c0576ea423db3779f8eb97dedbb6f4d0c259f1038adc35e4",
+      "sizeBytes": 20233,
+      "contentType": "text/css; charset=utf-8",
+      "purpose": "样式、许可或构建记录",
+      "license": "Project configuration or attribution; no third-party artwork"
+    },
+    {
+      "path": "view-3d-U66TEMU2.mjs",
+      "sha256": "5e598ce74eebaf73bca6bf639683b197de7d0cc7a4cbc5abed4804852c4d4d27",
+      "sizeBytes": 711178,
+      "contentType": "text/javascript; charset=utf-8",
+      "purpose": "浏览器程序与体积渲染",
+      "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
+    },
+    {
+      "path": "worker.mjs",
+      "sha256": "c2fe6b5943e699017a9407932cb4866caf56681d5be072faf15802e4851fb865",
+      "sizeBytes": 12104,
+      "contentType": "text/javascript; charset=utf-8",
+      "purpose": "浏览器程序与体积渲染",
+      "license": "EHS-SIL project code; bundled Three.js MIT, see THIRD_PARTY_NOTICES.txt"
+    }
+  ],
+  "proceduralAssets": [
+    {
+      "assetId": "procedural-noise-r8",
+      "version": "xorshift32-r8-v1",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/rendering/noise-data.mjs",
+      "sourceHash": "42983cad24240b5856612680c421fa5eeac54d1c9c8a5ab171d43230e75c788a",
+      "license": "Project-authored algorithm; no external artwork",
+      "axis": "texture XYZ; scene uses ENU -> Three.js Y-up",
+      "voxelResolution": [
+        64,
+        64,
+        64
+      ],
+      "channels": [
+        "R8 scalar noise; not concentration or temperature"
+      ],
+      "frameCount": 1,
+      "playbackDuration": null,
+      "seed": 2135587861,
+      "decodedBytes": 262144,
+      "hash": "ccc4131c77fa2fb5d212cead9569449dab1b7311075bb68ffdec16ccf193466f",
+      "bounds": "Per-scene process.domain; see presets and scene-spec",
+      "visualValidity": "Fixed teaching presets; advected procedural field, not a baked or validated flow solution",
+      "toolVersion": "JavaScript deterministic xorshift32; Three.js 0.181.2 Data3DTexture"
+    },
+    {
+      "assetId": "industrial-pbr-surfaces",
+      "version": "0.2.3",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/materials/industrial-palette.mjs",
+      "sourceHash": "7fa8838ac69aaac24e7572f04f49177eb993c16b7b0d5dd9a88ec2e80f257275",
+      "license": "Project-authored procedural generation; Three.js MIT runtime",
+      "axis": "Scene ENU -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Visual presets only, not validated material or engineering models",
+      "voxelResolution": null,
+      "textureResolution": [
+        64,
+        64
+      ],
+      "textureCount": 4,
+      "channels": [
+        "RGBA8"
+      ],
+      "decodedBaseBytes": 65536,
+      "mipmaps": "Three grain textures generate mipmaps; base bytes exclude mip overhead",
+      "generation": "Deterministic sin-hash phase 17.19; project-authored metal, concrete, normal and contact textures"
+    },
+    {
+      "assetId": "liquid-release-surface",
+      "version": "0.2.3",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/effects/liquid-release.mjs",
+      "sourceHash": "d735aaf9b97cfd6e2bb9561e96f212c60616b52759b59a2e73e1137ace4e91dc",
+      "license": "Project-authored procedural generation; Three.js MIT runtime",
+      "axis": "Scene ENU -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Visual presets only, not validated material or engineering models",
+      "voxelResolution": null,
+      "textureResolution": [
+        64,
+        64
+      ],
+      "textureCount": 1,
+      "channels": [
+        "RGBA8 normal"
+      ],
+      "decodedBaseBytes": 16384,
+      "generation": "Procedural normal surface and deterministic gravity-path geometry; no flow solver"
+    },
+    {
+      "assetId": "industrial-geometry",
+      "version": "0.2.3",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/three/scene-components.mjs",
+      "sourceHash": "2305740950d8734695a8f0767c9bdecde630931d50c6cc4530a4779b6346ee90",
+      "license": "Project-authored procedural generation; Three.js MIT runtime",
+      "axis": "Scene ENU -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Visual presets only, not validated material or engineering models",
+      "bounds": "Current ENU equipment/process spec",
+      "generation": "Procedural tank, pipe rack and cabinet geometry; no imported model"
+    },
+    {
+      "assetId": "four-visual-cues",
+      "version": "0.2.3",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/kimi-four/visual-cues.mjs",
+      "sourceHash": "aced61b5c375b875c8bb5792871a71f1667185702373af4af70ca442ebf6e8b7",
+      "license": "Project-authored procedural generation; Three.js MIT runtime",
+      "axis": "Scene ENU -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Visual presets only, not validated material or engineering models",
+      "generation": "EHS-SIL authored deterministic teaching cues for J01/F01/E01/D01; normalized progress only, no engineering calculation"
+    },
+    {
+      "assetId": "daylight-environment",
+      "version": "0.2.3",
+      "creator": "EHS-SIL procedural code",
+      "source": "js/scenario/rendering/volume-environment.mjs",
+      "sourceHash": "140af2e3694f2bbb47c457f8641f31e7caa28d72dc8b630299264485540eb9cf",
+      "license": "Project-authored procedural generation; Three.js MIT runtime",
+      "axis": "Scene ENU -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Visual presets only, not validated material or engineering models",
+      "generation": "Authored gradient daylight scene -> Three.js PMREM; no external HDRI",
+      "estimatedResidentBytes": 6291456,
+      "memoryBasis": "Observed 768x1024 HalfFloat RGBA target; transient generation buffers excluded"
+    },
+    {
+      "assetId": "m01-equipment",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/vendor/equipment.mjs",
+      "sourceHash": "bfd46067ecd5519769a9b6fee75ea5cc3bfeab3db57fe78a2ae50f87f30e6132",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-materials",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/vendor/materials.mjs",
+      "sourceHash": "f8ecf4ba8c4ad63c225cc4806c738350e9103f4670e23dfe295155f74699e8d9",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-release",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/vendor/effects.mjs",
+      "sourceHash": "613ef6c30d9662eac091bd65a0e0ce4ba68b883f0637e7a43c3933a2c50428ae",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-config",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/vendor/config.mjs",
+      "sourceHash": "17bfd0b62d34d1c5d8c8e10bb8a26899cba43f42d224dc4c3120227c2512a82d",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-contract",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/contract.mjs",
+      "sourceHash": "1447744251d79112777243a5ae5907bba2e583ad5ee537d0d684dea952d92058",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-assembly",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-m01/assembly.mjs",
+      "sourceHash": "d3ee63b4623ac0dafd371462f76ff74846d29490a801b8a0bc92f7acfb039812",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "m01-flame-field",
+      "version": "0.2.3",
+      "source": "js/scenario/effects/m01-pool-fire.mjs",
+      "sourceHash": "b294b1bba75e84e65d375f647fbfb43ec785237964f7ed4b164c928fc6aa49f4",
+      "creator": "User-supplied Kimi M01 code, adapted for EHS-SIL",
+      "license": "Integration authorized by project owner; Three.js MIT runtime; no independent asset-license assertion",
+      "axis": "Supplier Y-up metres -> ENU [x,-z,y] -> Three.js [x,z,-y]",
+      "frameCount": 1,
+      "visualValidity": "Seekable teaching art, not validated CFD or engineering results",
+      "generation": "Procedural equipment, PBR maps, deterministic liquid and depth-composited density field; GLB is not loaded"
+    },
+    {
+      "assetId": "four-contract",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/contract.mjs",
+      "sourceHash": "b122233a6416f593bb9218e3e80b777651632f61822e7f6101443c33cd947c6e",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-assembly",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/assembly.mjs",
+      "sourceHash": "d31312eb748ea2f41fcfcc0a6775f7a7ded8c8b8883986338a80a044f0d87205",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-config",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/config.js",
+      "sourceHash": "a8ae9f20c9b748afee4536afbb90d28750b783c60eacfcaadc8423cbaf3e45f7",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-materials",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/materials.js",
+      "sourceHash": "786efe35aebe6117ffe6cb2c85bf734e303ed5a7146c6578510ab9f077d20176",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-environment",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/environment.js",
+      "sourceHash": "ee101513a2e0b2d63d5c4a934f0dc1d0503740586c92efea62bc145da54cc01f",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-definitions",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/definitions.js",
+      "sourceHash": "ecffca0cd9a1250563ec0d4a029570430c5810596ebb7a8cf845d22acb6b2cb2",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-runtime",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/runtime.js",
+      "sourceHash": "1b855ab16ad92eb8570894761b5c5e0311065dc3495b410192abfd4ceeb0eda7",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-rack-equipment",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/rack-equipment.js",
+      "sourceHash": "2b3de41081f643d0387740305e22b4f3891a891621284f4067356371d2323038",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-rack-effects",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/rack-effects.js",
+      "sourceHash": "4f33cad6648b0d5b53f003285308149afccd950d00eca4040f07a58f0eb63e7e",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-cabinet-equipment",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/cabinet-equipment.js",
+      "sourceHash": "6ac6b257d6a9bce5fe50b35aa2388ac0a27a892ee1d4a2be4a38c936e6bb7304",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    },
+    {
+      "assetId": "four-vendor-scenarios-cabinet-effects",
+      "version": "0.2.3",
+      "source": "js/scenario/kimi-four/vendor/scenarios/cabinet-effects.js",
+      "sourceHash": "ae409abb6c7d9af4d129541c61ce6f5a24632afcf923ea4f63eff674dab1189b",
+      "creator": "Owner-supplied Kimi V2 2026-12-04, native adaptation by EHS-SIL",
+      "license": "Owner-authorized integration; no independent asset-license assertion. Three.js MIT.",
+      "axis": "Fixed metres Y-up; ENU [x,-z,y] metadata; no model stretch",
+      "visualValidity": "Teaching art, not engineering prediction or reviewed physics",
+      "generation": "Original procedural equipment, textures and seekable raymarch shaders; no downloaded models or remote resources"
+    }
+  ]
+}

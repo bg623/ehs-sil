@@ -8,7 +8,7 @@ import {buildSceneSpec,sampleStoryboard} from '../js/scenario/scene-spec.mjs';
 import {worldToThree} from '../js/scenario/coordinates.mjs';
 import {M01_DEVICE_BOUNDS} from '../js/scenario/kimi-m01/contract.mjs';
 const require=createRequire(new URL('../build/scenario/package.json',import.meta.url)),{build}=require('esbuild');
-const {Raycaster,Vector3,Box3}=require('three');
+const {Raycaster,Vector3,Box3,ShaderLib}=require('three');
 const compiled=await build({entryPoints:[fileURLToPath(new URL('../js/scenario/kimi-m01/assembly.mjs',import.meta.url))],nodePaths:[fileURLToPath(new URL('../build/scenario/node_modules',import.meta.url))],bundle:true,format:'esm',platform:'node',write:false});
 const {createM01Assembly}=await import('data:text/javascript;base64,'+Buffer.from(compiled.outputFiles[0].text).toString('base64'));
 const files={chemicals:'chemicals',equipment:'equipment',presets:'presets',visualProfiles:'visual-profiles',scenarios:'scenarios',capabilities:'capabilities',registry:'model-registry',sources:'source-manifest'},catalogs=Object.fromEntries(Object.entries(files).map(([k,v])=>[k,JSON.parse(fs.readFileSync(new URL('../data/scenario/'+v+'.json',import.meta.url),'utf8'))]));
@@ -62,6 +62,57 @@ test('M01 downstream nozzle has a true open bore, not a solid visual end cap',()
     const wall=new Raycaster(new Vector3(.985,.72,3.3),new Vector3(0,0,-1),0,.7);
     assert.ok(wall.intersectObject(pipe,false).length>0,'off-centre ray hits the actual pipe wall');
   } finally {a.dispose();}
+});
+
+test('M01 stream and wet field share one anchored impact; wet film and splashes wait for contact',()=>{
+  const fixtures=[createPreset(catalogs),createPreset(catalogs)];
+  bindEquipment(fixtures[1],'small-vertical-atmospheric',catalogs);
+  setQuantity(fixtures[1],'volume',10);
+  for(const project of fixtures) {
+    const spec=buildSceneSpec(project,catalogs),assembly=createM01Assembly(spec);
+    try {
+      const byName=name=>assembly.group.getObjectByName(name);
+      const jet=byName('Release_LiquidJet'),wet=byName('Pool'),rim=byName('Pool_TeachingOutline');
+      const film=byName('Pool_WetSurface_R1p2m').material;
+      const splash=byName('Release_LandingSplashes'),drop=byName('Release_Droplets');
+      const seek=p=>assembly.update(spec,sampleStoryboard(spec,p,17));
+      const shader={...ShaderLib.physical,uniforms:{}};
+      film.onBeforeCompile(shader);
+      assert.ok(shader.fragmentShader.includes('vWetFront')&&shader.fragmentShader.includes('ripples'));
+      const {uImpact,uWetTime,uActualRadius}=shader.uniforms;
+      const curve=jet.geometry.parameters.path;
+      assembly.group.updateMatrixWorld(true);
+      const start=jet.localToWorld(curve.getPointAt(0)),end=jet.localToWorld(curve.getPointAt(1));
+      const impact=worldToThree(spec.process.liquid.groundImpact);
+      const wetOrigin=wet.getWorldPosition(new Vector3());
+      for(const axis of [0,1,2]) {
+        approx(start.getComponent(axis),worldToThree(spec.process.liquid.outlet)[axis],'stream starts in nozzle');
+        approx(end.getComponent(axis),impact[axis],'stream reaches impact');
+        approx(wetOrigin.getComponent(axis),impact[axis],'film starts at impact');
+      }
+      assert.ok(jet.geometry.parameters.radius<.095*.76*Math.min(...assembly.group.userData.layout.scales.tank));
+      for(const m of [film,jet.material,splash.material,drop.material,rim.material]){
+        assert.equal(m.depthWrite,false);assert.equal(m.depthTest,true);
+      }
+      seek(.22);
+      assert.ok(jet.visible&&jet.material.uniforms.uReveal.value<1);
+      assert.ok(!wet.visible&&!splash.visible);assert.equal(uImpact.value,0);
+      seek(.27);
+      assert.ok(wet.visible&&splash.visible&&uImpact.value>0);
+      const initialRadius=uActualRadius.value;
+      seek(.43);assert.ok(uActualRadius.value>initialRadius);
+      seek(.5);approx(uActualRadius.value,spec.pool.radiusM,'full wet extent before ignition');
+      const snapshot=()=>[uWetTime.value,uActualRadius.value,uImpact.value,...splash.instanceMatrix.array,...drop.instanceMatrix.array];
+      const paused=snapshot();assert.ok(rim.visible);
+      spec.visual.mode='natural';seek(.5);
+      assert.equal(rim.visible,false);assert.deepEqual(snapshot(),paused);
+      seek(1);assert.equal(uImpact.value,0);
+      assert.ok(!splash.visible&&!drop.visible&&!jet.visible);
+      assert.ok(wet.visible&&film.opacity>0,'the surface stays wet after the last drop');
+      seek(.5);assert.deepEqual(snapshot(),paused,'reverse seek restores the same film and particles');
+      seek(0);assert.ok(!wet.visible&&!jet.visible&&!splash.visible);
+    } finally {assembly.dispose();}
+  }
 });
 
 test('M01 real default and small device meshes fit the declared non-Bund envelope and their actual containment',()=>{

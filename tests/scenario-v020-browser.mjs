@@ -45,7 +45,10 @@ for(const item of cases)await check('R01/04-11: independent 3D '+item.id,async p
  for(const at of [.22,.50,.74,.94]){await seek(p,at);await shot(p,`${item.id}-${String(at).replace('.','p')}.png`);assert.ok((await p.locator('#view-3d-host .sc-visual-label:visible').count())<=3,'compact label mode');}
  const data=await project(p,item.id+'.json');assert.equal(data.inputs.material.id,item.material);assert.equal(data.inputs.scenario.id,item.scenario);assert.equal(data.meta.schemaVersion,'1.1.0');assert.match(await p.locator('#support-note').innerText(),/预设|视觉|教学/);
  if(item.record){const details=p.locator('#comparison-output');if((await details.getAttribute('open'))!==null)await details.locator('summary').first().click();await p.locator('#speed').selectOption('2');await seek(p,0);await p.locator('#view-3d-host').evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));await p.locator('#replay').click();await p.waitForFunction(()=>document.getElementById('workspace').dataset.activeClocks==='1');await p.waitForFunction(()=>document.getElementById('workspace').dataset.activeClocks==='0',{},{timeout:60000});assert.equal(Number(await p.locator('#timeline').inputValue()),1);}
- resources.push({preset:item.id,...await p.locator('#view-3d-host').evaluate(el=>({...el.dataset}))});
+ resources.push({preset:item.id,...await p.locator('#view-3d-host').evaluate(el=>{
+  const gl=el.querySelector('canvas').getContext('webgl2'),info=gl.getExtension('WEBGL_debug_renderer_info');
+  return {...el.dataset,gpu:info?gl.getParameter(info.UNMASKED_RENDERER_WEBGL):'not reported'};
+ })});
 },{record:item.record});
 
 await check('R12/16/18: display controls and two native-resolution PNGs preserve inputs, task count and camera',async p=>{
@@ -55,6 +58,45 @@ await check('R12/16/18: display controls and two native-resolution PNGs preserve
  const dimensions=await p.locator('#view-3d-host canvas').evaluate(el=>({width:el.width,height:el.height})),metas=[];
  for(const size of ['1920x1080','2048x1152']){await p.locator('#png-size').selectOption(size);const png=await download(p,'#export-png',`confined-${size}.png`);assert.deepEqual(pngSize(png),size.split('x').map(Number));assert.ok(png.byteLength>50000);await p.waitForFunction(()=>!document.getElementById('export-frame-meta').disabled);const meta=JSON.parse((await download(p,'#export-frame-meta',`confined-${size}-metadata.json`)).toString('utf8'));assert.equal(meta.appVersion,APP_VERSION);assert.equal(meta.scenario.id,'confined-deflagration');assert.equal(meta.material.id,'propane');assert.equal(meta.assisted,false);assert.equal(meta.cutaway,true);assert.equal(meta.pressureAux,false);assert.equal(meta.visualAdapter,'kimi-four');assert.equal(meta.inputRevision,revision);assert.equal(meta.progress,.73);assert.equal(meta.pixels,'actual-3d-high-resolution-rerender');assert.equal(meta.camera.preset,'leak');assert.equal(meta.width,Number(size.split('x')[0]));assert.equal(meta.height,Number(size.split('x')[1]));metas.push(meta);assert.deepEqual(await p.locator('#view-3d-host canvas').evaluate(el=>({width:el.width,height:el.height})),dimensions);}
  assert.deepEqual(metas[0].sourceCamera,metas[1].sourceCamera);assert.equal(await rev(p),revision);assert.equal(await workerPosts(p),posts);assert.equal(await p.locator('#workspace').getAttribute('data-active-clocks'),'0');await p.locator('#fullscreen').click();await p.waitForFunction(()=>document.getElementById('fullscreen').getAttribute('aria-pressed')==='true');await p.locator('#fullscreen').click();await p.waitForFunction(()=>document.getElementById('fullscreen').getAttribute('aria-pressed')==='false');assert.equal(await rev(p),revision);assert.equal(await workerPosts(p),posts);
+});
+
+await check('M01: identical paused pixels after passing the last drops and returning to pool view',async p=>{
+ const item=cases[0];
+ await load(p,item);await three(p,item);
+ await p.locator('#show-labels').uncheck();
+ await p.locator('#camera-select').selectOption('pool');
+ await p.locator('#quality').selectOption('balanced');
+ await p.locator('#visual-mode').selectOption('assisted');
+ const canvas=p.locator('#view-3d-host canvas');
+ await seek(p,.73);
+ const first=await canvas.screenshot();
+ await seek(p,.975);await seek(p,.73);
+ const returned=await canvas.screenshot();
+ assert.ok(first.equals(returned),'M01 pixels changed after a reverse seek');
+});
+
+await check('F01: cloud label and actual export state follow visibility across 2D/3D, independent of fire',async p=>{
+ const item=cases[3];
+ await load(p,item);await three(p,item);await seek(p,.472);
+ await p.locator('#camera-select').selectOption('side');
+ await p.locator('#show-labels').check();await p.locator('#label-detail').check();
+ const aid=p.locator('#view-3d-host .sc-visual-label:visible').filter({hasText:'未燃区'});
+ const revision=await rev(p);
+ assert.equal(await p.locator('#pressure-aux').isDisabled(),true);
+ assert.equal(await aid.count(),1);
+ await p.locator('#cloud-aux').uncheck();
+ await p.locator('#view-2d').click();await three(p,item);await seek(p,.472);
+ assert.equal(await aid.count(),0);
+ await p.locator('#png-size').selectOption('1920x1080');
+ const png=await download(p,'#export-png','F01-no-cloud.png');
+ assert.deepEqual(pngSize(png),[1920,1080]);
+ const meta=JSON.parse(await download(p,'#export-frame-meta','F01-no-cloud.json'));
+ assert.equal(meta.cloudAux,false);assert.equal(meta.pressureAux,false);
+ assert.equal(meta.renderer,expectedRenderer(item));assert.equal(meta.camera.preset,'side');
+ assert.equal(meta.progress,.472);assert.equal(meta.scenario.id,item.scenario);
+ await p.locator('#cloud-aux').check();assert.equal(await aid.count(),1);
+ await p.locator('#visual-mode').selectOption('natural');assert.equal(await aid.count(),0);
+ assert.equal(await rev(p),revision);
 });
 
 await check('R12: VCE pressure overlay changes only its own layer, not event time or analysis',async p=>{
@@ -80,4 +122,4 @@ await check('R19: failed WebGL module preserves current non-pool 2D/edit/JSON',a
 },{fail3d:true});
 
 checks.push({name:'R22/privacy: no unexpected errors, project uploads or cross-origin requests',status:errors.length===0&&requests.every(r=>new URL(r.url).origin===new URL(base).origin&&r.method==='GET'&&!/api\/|analytics|auth\.js/.test(r.url))?'passed':'failed'});
-await fs.writeFile(path.join(out,'results.json'),JSON.stringify({browser:await browser.version(),headless:true,device:`${process.platform}/${process.arch} Chromium software GPU; viewport emulation is not real mobile hardware`,recordings:'Playwright recordVideo of actual application requestAnimationFrame playback at 2x teaching speed; not stitched screenshots',checks,errors,requests,resources,externalUsers:'not_run',realMobile:'not_run'},null,2));await browser.close();if(checks.some(c=>c.status!=='passed'))process.exitCode=1;
+await fs.writeFile(path.join(out,'results.json'),JSON.stringify({browser:await browser.version(),headless:true,device:`${process.platform}/${process.arch} Chromium (GPU in resources); viewport emulation is not real mobile hardware`,recordings:'Playwright recordVideo of actual application requestAnimationFrame playback at 2x teaching speed; not stitched screenshots',checks,errors,requests,resources,externalUsers:'not_run',realMobile:'not_run'},null,2));await browser.close();if(checks.some(c=>c.status!=='passed'))process.exitCode=1;

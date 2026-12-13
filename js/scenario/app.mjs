@@ -98,8 +98,8 @@ function renderPresetGallery() {
 function syncDisplayPreferences() {
   if (!view) return;
   if (displayView !== view) { displayView = view; appliedDisplay = {}; }
-  const values = {quality:project.ui.quality || "balanced", labels:Boolean(project.ui.labels), labelDetail:Boolean(project.ui.labelDetail), cutaway:Boolean(project.ui.cutaway), pressureAux:Boolean(project.ui.pressureAux)};
-  const methods = {quality:"setQuality",labels:"setLabelsVisible",labelDetail:"setLabelDetail",cutaway:"setCutaway",pressureAux:"setPressureVisible"};
+  const values = {cloudAux:$("cloud-aux").checked, quality:project.ui.quality || "balanced", labels:Boolean(project.ui.labels), labelDetail:Boolean(project.ui.labelDetail), cutaway:Boolean(project.ui.cutaway), pressureAux:Boolean(project.ui.pressureAux)};
+  const methods = {cloudAux:"setCloudVisible",quality:"setQuality",labels:"setLabelsVisible",labelDetail:"setLabelDetail",cutaway:"setCutaway",pressureAux:"setPressureVisible"};
   for (const [key,value] of Object.entries(values)) if(appliedDisplay[key]!==value) { view[methods[key]]?.(value); appliedDisplay[key]=value; }
 }
 function currentDefinition() {
@@ -310,6 +310,7 @@ function render() {
     mode === "example" ? "教学示例 · 未写入个人草稿" : "个人草稿";
   $("visual-mode").value = project.ui.visualMode;
   const cameraAllowed=new Set(spec.visualAdapter==='kimi-four'?['overview','tank','leak','pool','top','side','back',...Object.keys(definitionFor(spec.sceneId).cameras)]:['overview','tank','leak','pool','top']);
+  if(spec.visualAdapter==='kimi-m01'){cameraAllowed.add('side');cameraAllowed.add('back');}
   for(const option of $("camera-select").options)option.disabled=!cameraAllowed.has(option.value);
   if(!cameraAllowed.has(project.ui.camera))project.ui.camera='overview';
   $("camera-select").value = project.ui.camera;
@@ -1001,7 +1002,7 @@ async function boot() {
     progress = phaseTarget(spec,Number(b.dataset.stage));
     draw();
   });
-  on('cloud-aux','change',()=>view?.setCloudVisible($("cloud-aux").checked));
+  on('cloud-aux','change',syncDisplayPreferences);
   on("view-2d", "click", () => {
     project.ui.view = "2d";
     to2d();

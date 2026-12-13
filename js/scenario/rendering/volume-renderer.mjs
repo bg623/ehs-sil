@@ -69,12 +69,12 @@ void main(){
   float integration=extinction>.0001?alpha/extinction:ds;
   if(uM01>.5){
    float d=pow(max(0.,f.fire),1.28)*1.25;
-   extinction=d*mix(.26,3.15,uAssisted)*mix(.50,.96,uAssisted);
+   extinction=d*mix(.26,1.68,uAssisted)*mix(.50,.91,uAssisted);
    alpha=1.-exp(-extinction*ds);
    float h=1.-f.heat;
    vec3 colour=mix(vec3(.025,.13,.58),vec3(.10,.46,.88),smoothstep(.03,.46,h));
    colour=mix(colour,vec3(.34,.75,1.),(1.-h)*smoothstep(.20,.90,d)*.62);
-   colour*=mix(.46,1.18,uAssisted)*(1.+d*.45);
+   colour*=mix(.46,.94,uAssisted)*(1.+d*.31);
    source=colour*extinction;
    integration=extinction>.0001?alpha/extinction:ds;
   }
