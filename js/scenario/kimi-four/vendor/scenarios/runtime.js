@@ -14,19 +14,19 @@ export function createScenarioRuntime(definition, materials) {
       effects = createEffects();
       break;
     case 'jet-fire':
-      equipment = createRackEquipment(materials, { congested: false, ignition: definition.anchors.Anchor_Ignition });
-      effects = createJetFireEffects();
+      equipment = createRackEquipment(materials, { jet: true, definition });
+      effects = createJetFireEffects(equipment);
       break;
     case 'flash-fire':
-      equipment = createRackEquipment(materials, { congested: false, ignition: definition.anchors.Anchor_Ignition });
-      effects = createFlashFireEffects();
+      equipment = createRackEquipment(materials, { definition });
+      effects = createFlashFireEffects(definition);
       break;
     case 'vce':
-      equipment = createRackEquipment(materials, { congested: true, ignition: definition.anchors.Anchor_Ignition });
-      effects = createVceEffects();
+      equipment = createRackEquipment(materials, { congested: true, definition });
+      effects = createVceEffects(definition);
       break;
     case 'confined-deflagration':
-      equipment = createCabinetEquipment(materials);
+      equipment = createCabinetEquipment(materials, definition);
       effects = createCabinetEffects(equipment);
       break;
     default:

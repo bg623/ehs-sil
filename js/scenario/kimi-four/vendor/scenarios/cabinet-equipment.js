@@ -31,10 +31,10 @@ function pipe(group, name, a, b, radius, material) {
   return object;
 }
 
-export function createCabinetEquipment(materials) {
+export function createCabinetEquipment(materials, definition) {
   const equipment = new THREE.Group();
   equipment.name = 'Equipment';
-  equipment.userData = { units: 'metres', upAxis: '+Y', cabinet: '2.4m × 2.0m × 3.0m', ventDirection: [0, 0, 1] };
+  equipment.userData = { units: 'metres', upAxis: '+Y', cabinet: '2.4m × 2.0m × 3.0m', ventDirection: definition.ventDirection };
 
   const pad = new THREE.Group();
   pad.name = 'SitePad';
@@ -57,7 +57,7 @@ export function createCabinetEquipment(materials) {
   fixedWalls.name = 'FixedWallPanels';
   box(fixedWalls, 'BackWall', [2.26, 2.78, 0.045], [0, 1.60, -0.98], materials.tank);
   box(fixedWalls, 'LeftWall', [0.045, 2.78, 1.88], [-1.18, 1.60, 0], materials.tank);
-  box(fixedWalls, 'RightWall', [0.045, 2.78, 1.88], [1.18, 1.60, 0], materials.tank);
+  const observationWall=box(fixedWalls, 'RightWall', [0.045, 2.78, 1.88], [1.18, 1.60, 0], materials.tank);
   box(fixedWalls, 'RoofPanel', [2.30, 0.055, 1.94], [0, 3.02, 0], materials.tankRoof);
   box(fixedWalls, 'FloorPanel', [2.30, 0.055, 1.94], [0, 0.20, 0], materials.steel);
   equipment.add(fixedWalls);
@@ -89,8 +89,7 @@ export function createCabinetEquipment(materials) {
   box(panelPivot, 'VentPanelStiffener', [0.055, 1.08, 0.055], [0.50, 0.60, 0.04], materials.darkSteel);
   const handle = box(panelPivot, 'VentPanelHandle', [0.045, 0.26, 0.07], [0.88, 0.62, 0.065], materials.darkSteel);
   handle.castShadow = true;
-  const stiffener = panelPivot.getObjectByName('VentPanelStiffener');
-  const hingePin = cylinder(panelPivot, 'VentHingePin', 0.025, 1.20, [0, 0.60, 0], materials.steel);
+  cylinder(panelPivot, 'VentHingePin', 0.025, 1.20, [0, 0.60, 0], materials.steel);
   const panelOutline = new THREE.LineSegments(
     new THREE.EdgesGeometry(panel.geometry),
     new THREE.LineBasicMaterial({ color: 0x75d4df, transparent: true, opacity: 0.72 }),
@@ -124,38 +123,28 @@ export function createCabinetEquipment(materials) {
   const sign = mesh(new THREE.PlaneGeometry(0.64, 0.44), signMaterial, 'CabinetIdentification', [0.69, 2.73, 1.022]);
   frontWall.add(sign);
 
-  const anchors = {
-    Anchor_Leak: [-0.55, 0.84, -0.12],
-    Anchor_Ignition: [0.34, 1.30, 0.20],
-    Anchor_Vent: [0, 1.80, 1.04],
-  };
+  const anchors = definition.anchors;
   for (const [name, position] of Object.entries(anchors)) {
     const anchor = new THREE.Object3D();
     anchor.name = name;
     anchor.position.set(...position);
-    if (name === 'Anchor_Vent') anchor.userData.direction = [0, 0, 1];
+    if (name === 'Anchor_Vent') anchor.userData.direction = definition.ventDirection;
     equipment.add(anchor);
   }
   equipment.userData.anchors = anchors;
   const wallHint = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(2.26, 2.78, 0.025)),
+    new THREE.EdgesGeometry(observationWall.geometry),
     new THREE.LineBasicMaterial({ color: 0x63c4d0, transparent: true, opacity: 0.48 }),
   );
   wallHint.name = 'CutawayOriginalWallLocationHint';
-  wallHint.position.set(0, 1.60, 0.99);
+  wallHint.position.copy(observationWall.position);
   wallHint.visible = false;
   equipment.add(wallHint);
   equipment.userData.setCutaway = (cutaway) => {
-    frontWall.children.forEach((child) => {
-      if (child === cutEdges || child.name === 'HingedVentPanel') return;
-      child.visible = !cutaway;
-    });
-    sign.visible = !cutaway;
+    // Only remove the viewing wall. The aperture, frame and moving panel
+    // stay in both the colour pass and the opaque-depth pass.
+    observationWall.visible = !cutaway;
     wallHint.visible = cutaway;
-    panel.visible = !cutaway;
-    stiffener.visible = !cutaway;
-    handle.visible = !cutaway;
-    hingePin.visible = !cutaway;
     panelOutline.visible = cutaway;
   };
   equipment.userData.setPanelProgress = (angle) => { panelPivot.rotation.y = -angle; };

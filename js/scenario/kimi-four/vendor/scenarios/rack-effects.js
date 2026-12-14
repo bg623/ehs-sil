@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { clamp01, mulberry32, smooth } from '../config.js';
+import { jetCues, cloudCues } from '../../visual-cues.mjs';
 
 const cameraLocal = new THREE.Vector3();
 const dummy = new THREE.Object3D();
@@ -18,6 +19,9 @@ const volumeFragment = /* glsl */`
   uniform vec3 uCamLocal;
   uniform vec3 uHalf;
   uniform vec3 uOrigin;
+  uniform vec3 uAxis;
+  uniform float uRootArrival;
+  uniform float uEmber;
   uniform vec3 uIgnition;
   uniform float uTime;
   uniform float uAssist;
@@ -57,66 +61,88 @@ const volumeFragment = /* glsl */`
   }
 
   vec4 jetField(vec3 p) {
-    float s = p.x - uOrigin.x;
-    float lengthNow = 5.9 * uGrowth;
-    if (s < -0.03 || s > lengthNow || uLife < 0.002) return vec4(0.0);
-    float far = clamp(s / 5.9, 0.0, 1.0);
-    vec3 advect = vec3(s * 1.35 - uTime * 2.2, p.y * 2.3, p.z * 2.3);
-    float n = fbm(advect + vec3(0.0, 4.2, 8.1));
-    float centerY = uOrigin.y + s * 0.055 + s * s * 0.036;
-    float centerZ = uOrigin.z + sin(s * 1.9 - uTime * 1.6) * 0.055 * far;
-    centerY += (n - 0.5) * 0.34 * far;
-    vec2 radialVec = vec2(p.y - centerY, p.z - centerZ);
-    float radial = length(radialVec);
-    float radius = 0.075 + s * 0.068 + s * s * 0.010;
-    radius *= 0.80 + n * 0.46;
-    radius += sin(s * 5.2 - uTime * 3.0 + n * 5.0) * 0.035 * far;
-    float body = smoothstep(radius, radius * 0.24, radial);
-    float root = smoothstep(-0.02, 0.13, s);
-    float tip = 1.0 - smoothstep(max(0.0, lengthNow - 0.8), lengthNow, s);
-    float breakup = mix(1.0, smoothstep(0.22, 0.72, n), far * 0.82);
-    float shape = body * root * tip * breakup;
-
-    float releaseD = shape * uRelease * (1.0 - uBurn * 0.92) * 0.16 * uCloudEnabled * uAssist;
-    float fine = noise3(advect * 2.35 + 5.4);
-    float flameD = shape * uBurn * uLife * (3.2 + n * 2.0) * (0.35 + fine * 1.25);
-    float core = (1.0 - smoothstep(0.0, max(radius, 0.02) * 0.72, radial)) * (1.0 - far * 0.55);
-    vec3 flameColor = mix(vec3(1.0, 0.075, 0.006), vec3(1.0, 0.43, 0.055), core);
-    flameColor = mix(flameColor, vec3(1.0, 0.88, 0.42), core * core * 0.68);
-    flameColor *= 1.35 + n * 0.65;
-    vec3 releaseColor = vec3(0.32, 0.67, 0.72);
+    vec3 r = p - uOrigin;
+    float s = dot(r,uAxis);
+    float extent = 5.9*uGrowth;
+    if (s < -0.012 || s >= extent) return vec4(0.);
+    float t = s / 5.9;
+    vec3 up = normalize(vec3(-uAxis.y,uAxis.x,0.));
+    vec2 yz = vec2(dot(r,up),dot(r,cross(uAxis,up)));
+    // A compact anchored base, a rising shear layer, and two rolling lobes.
+    yz.x -= s*s*.033;
+    if(length(yz) > .15+.25*s) return vec4(0.);
+    vec3 adv = vec3(s*1.48-uTime*2.15,yz*2.65);
+    float roll = fbm(adv+vec3(0.,4.2,8.1));
+    float phase = s*3.8 - uTime*2.8 + roll*3.1;
+    vec2 curl = vec2(sin(phase),cos(phase*.81));
+    yz -= t*t*(.34*curl+vec2(.32*(roll-.5),.08));
+    float radius = (.082+s*.061+s*s*.012)*mix(1.,.58+.88*roll,smoothstep(.12,2.2,s));
+    float d = length(yz)/max(.015,radius);
+    float furrow = length(yz + curl*radius*.74)/max(radius,.015);
+    float core = 1.-smoothstep(.02,.80,d);
+    float body = 1.-smoothstep(.18,1.08,d);
+    float folds = (1.-smoothstep(.08,.75,furrow))*smoothstep(.19,.95,t);
+    float tip = 1.-smoothstep(max(0.,extent-.14-.91*t),extent,s);
+    float shape = max(body,folds)*tip;
+    if(shape<.001) return vec4(0.);
+    float fine = noise3(adv*2.5+5.4);
+    float breakup = mix(1.,smoothstep(.34,.64,roll*.54+fine*.46),smoothstep(.1,.76,t));
+    breakup *= mix(1.,.12+1.22*smoothstep(.32,.69,fine+.24*(roll-.5)),smoothstep(.22,.78,t));
+    // Ignition travels back to the nozzle rather than lighting the entire
+    // jet at once. Feed and ignition are sampled independently.
+    float arrival = dot(uIgnition-uOrigin,uAxis)*(1.-uRootArrival);
+    float burning = smoothstep(arrival-.14,arrival+.03,s)*uBurn;
+    float releaseD = shape*uRelease*(1.-burning)*(1.48+.70*fine)*uCloudEnabled*uAssist;
+    float flameD = shape*burning*uLife*breakup*(4.2+fine*3.4+core*3.2)*(1.-.45*t);
+    flameD *= 1.+1.5*(1.-smoothstep(.08,.6,s));
+    vec3 flame = mix(vec3(1.12,.115,.013),vec3(2.5,1.07,.19),core);
+    flame = mix(flame,vec3(2.7,2.02,1.12),core*core*(1.-t));
+    flame = mix(flame,vec3(.085,.38,1.25),.92*(1.-smoothstep(.08,.51,s)));
+    flame *= mix(.58,1.38,fine);
     float total = releaseD + flameD;
-    vec3 color = (releaseColor * releaseD + flameColor * flameD) / max(total, 0.0001);
-    return vec4(color, total);
+    return vec4((vec3(.28,.65,.76)*releaseD+flame*flameD)/max(total,.0001),total);
   }
 
   vec4 cloudFireField(vec3 p) {
-    vec3 q = p / uHalf;
-    float n = fbm(p * 1.25 + vec3(-uTime * 0.24, uTime * 0.08, 3.7));
-    float fine = noise3(p * 4.2 + vec3(0.0, -uTime * 0.7, 0.0));
-    float boundary = uCloud * 1.13 - length(q * vec3(1.0, 1.10, 1.0));
-    boundary += (n - 0.5) * 0.34 + sin(q.x * 8.0 + q.z * 5.0) * 0.035;
-    float cloudShape = smoothstep(-0.05, 0.24, boundary);
-    if (cloudShape < 0.002) return vec4(0.0);
-
-    vec3 delta = p - uIgnition;
-    float dist = length(delta * vec3(1.0, 1.12, 0.92));
-    float distorted = dist + (n - 0.5) * (uMode == 2 ? 0.72 : 0.38);
-    float width = uMode == 2 ? 0.52 : 0.28;
-    float front = exp(-pow((distorted - uFront) / width, 2.0));
-    float unburned = smoothstep(uFront - 0.18, uFront + 0.34, distorted);
-    float passed = 1.0 - unburned;
-    float cloudD = cloudShape * unburned * (0.20 + n * 0.24) * uCloudEnabled * uAssist;
-    float frontD = cloudShape * front * uLife * (uMode == 2 ? 2.6 : 1.85) * (0.40 + fine * 1.10);
-    float residual = cloudShape * passed * uMain * smoothstep(uMode == 2 ? 0.50 : 0.38, 0.80, n) * (uMode == 2 ? 0.48 : 0.14);
-
-    vec3 colorCloud = vec3(0.31, 0.68, 0.73);
-    vec3 colorFront = mix(vec3(1.0, 0.26, 0.035), vec3(1.0, 0.88, 0.43), fine);
-    colorFront *= uMode == 2 ? 2.15 : 1.65;
-    vec3 colorResidual = vec3(1.0, 0.38, 0.07) * 1.35;
-    float total = cloudD + frontD + residual;
-    vec3 color = (colorCloud * cloudD + colorFront * frontD + colorResidual * residual) / max(total, 0.0001);
-    return vec4(color, total);
+    bool vce = uMode==2;
+    // Build the teaching envelope outwards from the actual release, not
+    // from the middle of empty space. The envelope stops growing at ignition.
+    vec3 q = (p-uOrigin*(1.-uCloud))/uHalf;
+    float boundary = uCloud*1.03-length(q*vec3(1.,1.06,1.));
+    if(boundary<-.21) return vec4(0.);
+    float n=fbm(p*1.44+vec3(-uTime*.24,-uTime*.38,3.7));
+    float fine=noise3(p*4.9+vec3(uTime*.34,-uTime*1.27,.0));
+    boundary+=(n-.5)*.31+sin(q.x*8.+q.z*5.)*.038;
+    float mask=smoothstep(-.04,.135,boundary)*smoothstep(0.,.105,1.-max(max(abs(q.x),abs(q.y)),abs(q.z)));
+    if(mask<.001) return vec4(0.);
+    vec3 r=p-uIgnition;
+    float roll=(n-.5)*.69+(fine-.5)*.24;
+    // F01: a corrugated travelling sheet and a narrow cooling wake.
+    // E01: folded ignition around the two fixed bays, then a separate pulse.
+    float dist=length(r*vec3(1.,.88,.80));
+    float sweep=-r.x+.20*abs(r.z)+.11*abs(r.y);
+    float path=vce?dist:mix(dist,sweep,smoothstep(.06,1.04,uFront));
+    float offset=path-uFront+roll*smoothstep(.05,.68,dist);
+    float fresh=mix(1.,smoothstep(-.13,.24,offset),smoothstep(.0,.05,uFront));
+    float band=offset/(vce?.34:.235);
+    float sheet=exp(-band*band)*uLife;
+    float wake=(1.-fresh)*smoothstep(-1.08,-.08,offset)*uLife;
+    float cloud=mask*fresh*(.13+.22*n)*uCloudEnabled*uAssist;
+    float ribbons=sheet*(.48+2.5*fine)*smoothstep(.19,.57,n*.6+fine*.4)+wake*(.06+.40*fine);
+    float pulse=0.,embers=0.;
+    if(vce){
+      float lobes=.52+.48*cos((p.x-.70)*2.83+roll*3.+p.z*.87);
+      float fold=length((p-vec3(.40,.05,0.))*vec3(.31,.67,.49));
+      float swell=1.-smoothstep(.12,.94,fold-.46*uMain-roll*.56);
+      pulse=uMain*swell*(.12+2.28*lobes)*smoothstep(.20,.73,.68*n+.32*fine);
+      embers=uEmber*smoothstep(.42,.74,n+.12*(fine-.5))*(.19+.78*lobes)*(1.-fresh);
+    }
+    float hot=mask*(ribbons+pulse);
+    float warm=mask*embers;
+    vec3 front=mix(vec3(.97,.045,.002),vec3(2.6,1.16,.14),smoothstep(.36,.87,fine));
+    front=mix(front,vec3(3.55,1.93,.64),smoothstep(.4,1.9,pulse));
+    float total=cloud+hot+warm;
+    return vec4((vec3(.095,.50,.60)*cloud+front*hot+vec3(1.12,.164,.014)*warm)/max(total,.0001),total);
   }
 
   void main() {
@@ -151,6 +177,7 @@ const volumeFragment = /* glsl */`
 function createVolume({ mode, half, center, origin, ignition, name }) {
   const uniforms = {
     uCamLocal: { value: new THREE.Vector3() },
+    uAxis: { value: new THREE.Vector3(1,0,0) }, uRootArrival:{value:0}, uEmber:{value:0},
     uHalf: { value: new THREE.Vector3(...half) },
     uOrigin: { value: new THREE.Vector3(...origin) },
     uIgnition: { value: new THREE.Vector3(...ignition) },
@@ -206,10 +233,7 @@ function baseApi(group, volumes, spark) {
         cameraLocal.copy(camera.position);
         volume.mesh.worldToLocal(cameraLocal);
         volume.uniforms.uCamLocal.value.copy(cameraLocal);
-        const half = volume.uniforms.uHalf.value;
-        const inside = Math.abs(cameraLocal.x) < half.x && Math.abs(cameraLocal.y) < half.y && Math.abs(cameraLocal.z) < half.z;
-        const side = inside ? THREE.BackSide : THREE.FrontSide;
-        if (volume.material.side !== side) { volume.material.side = side; volume.material.needsUpdate = true; }
+
       }
     },
     syncUniforms(p) {
@@ -228,35 +252,34 @@ function baseApi(group, volumes, spark) {
   };
 }
 
-export function createJetFireEffects() {
+export function createJetFireEffects(equipment) {
   const group = new THREE.Group();
   group.name = 'J01_AccidentEffects';
-  const origin = [-1.28, 1.6, 0];
+  const {Anchor_Nozzle:origin, Anchor_Ignition:ignition} = equipment.userData.anchors;
   const center = [1.55, 2.65, 0];
   const localOrigin = [origin[0] - center[0], origin[1] - center[1], origin[2] - center[2]];
-  const ignition = [0.28, 1.72, 0];
+  const direction = equipment.userData.nozzleDirection;
   const localIgnition = [ignition[0] - center[0], ignition[1] - center[1], ignition[2] - center[2]];
   const volume = createVolume({ mode: 0, half: [3.65, 2.35, 1.65], center, origin: localOrigin, ignition: localIgnition, name: 'J01_DirectionalJetFireVolume' });
+  volume.uniforms.uAxis.value.fromArray(direction).normalize();
   group.add(volume.mesh);
   const spark = addIgnition(group, ignition);
   const api = baseApi(group, [volume], spark);
 
   api.sample = (p) => {
     api.syncUniforms(p);
-    const release = smooth(0.12, 0.18, p) * (1 - smooth(0.87, 0.99, p));
-    const burn = smooth(0.285, 0.34, p);
-    const growth = smooth(0.29, 0.60, p) * (1 - smooth(0.86, 1.0, p) * 0.94);
-    const life = smooth(0.285, 0.335, p) * (1 - smooth(0.86, 1.0, p) * 0.96);
-    volume.uniforms.uRelease.value = release;
+    const {feed,ignition:burn,length:growth,life,rootArrival}=jetCues(p);
+    volume.uniforms.uRelease.value = feed;
     volume.uniforms.uBurn.value = burn;
-    volume.uniforms.uGrowth.value = Math.max(0.055, growth);
-    volume.uniforms.uLife.value = Math.max(release, life);
-    volume.mesh.visible = p >= 0.12 && p < 1 && (release > 0.003 || life > 0.003);
+    volume.uniforms.uGrowth.value = growth;
+    volume.uniforms.uLife.value = life;
+    volume.uniforms.uRootArrival.value = rootArrival;
+    volume.mesh.visible = (feed>.001 && api.assisted && api.cloudEnabled || life>.001) && growth>.001;
     spark.spark.visible = p >= 0.28 && p <= 0.38;
     spark.material.opacity = smooth(0.28, 0.30, p) * (1 - smooth(0.345, 0.38, p));
     spark.spark.scale.setScalar(0.75 + 0.3 * Math.sin(p * 140));
-    spark.light.intensity = life * (api.assisted ? 2.4 : 1.2);
-    spark.light.position.set(0.4 + growth * 1.8, 1.9 + growth * 0.5, 0);
+    spark.light.intensity = life * (3.9+.35*Math.sin(p*135));
+    spark.light.position.set(origin[0]+growth*2.55,origin[1]+growth*.40,origin[2]);
   };
   return api;
 }
@@ -267,7 +290,7 @@ function createPressureLayers(group, ignition) {
   layers.position.set(...ignition);
   const rings = [];
   for (let i = 0; i < 3; i++) {
-    const material = new THREE.MeshBasicMaterial({ color: i === 1 ? 0x9ad9e2 : 0x62b8c9, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
+    const material = new THREE.MeshBasicMaterial({ color: i === 1 ? 0x99e6ea : 0x278ea8, transparent: true, opacity: 0, depthWrite: false, side: THREE.DoubleSide });
     const ring = new THREE.Mesh(new THREE.TorusGeometry(1, 0.012, 6, 96), material);
     ring.name = `PressureSchematicRing_${i + 1}`;
     ring.rotation.x = Math.PI / 2;
@@ -296,15 +319,14 @@ function createDust(group, ignition) {
   return { dust, material, data, ignition };
 }
 
-function createCloudEffects(mode) {
+function createCloudEffects(mode,definition) {
   const isVce = mode === 2;
   const group = new THREE.Group();
   group.name = isVce ? 'E01_AccidentEffects' : 'F01_AccidentEffects';
-  const center = isVce ? [0.7, 1.65, 0] : [0.9, 1.55, 0.2];
-  const half = isVce ? [4.7, 1.62, 2.45] : [5.0, 1.48, 2.30];
-  const ignition = isVce ? [2.1, 1.58, 0.65] : [2.65, 1.52, 0.72];
+  const {center,half}=definition.cloudDomain;
+  const {Anchor_Ignition:ignition,Anchor_Leak:source}=definition.anchors;
   const localIgnition = ignition.map((v, i) => v - center[i]);
-  const volume = createVolume({ mode, half, center, origin: [-1.28 - center[0], 1.6 - center[1], -center[2]], ignition: localIgnition, name: isVce ? 'E01_VCE_MainEventVolume' : 'F01_FlashFrontVolume' });
+  const volume = createVolume({ mode, half, center, origin:source.map((v,i)=>v-center[i]), ignition: localIgnition, name: isVce ? 'E01_VCE_MainEventVolume' : 'F01_FlashFrontVolume' });
   group.add(volume.mesh);
   const spark = addIgnition(group, ignition);
   const api = baseApi(group, [volume], spark);
@@ -315,41 +337,38 @@ function createCloudEffects(mode) {
   api.setPressureEnabled = (value) => { pressureEnabled = value; };
   api.sample = (p) => {
     api.syncUniforms(p);
-    const cloud = smooth(0.12, isVce ? 0.37 : 0.34, p);
-    const front = isVce ? -0.3 + smooth(0.43, 0.635, p) * 7.8 : -0.25 + smooth(0.43, 0.73, p) * 8.2;
-    const ignite = smooth(isVce ? 0.42 : 0.42, isVce ? 0.46 : 0.46, p);
-    const decay = isVce ? (1 - smooth(0.70, 0.91, p)) : (1 - smooth(0.73, 0.96, p));
-    const main = isVce ? smooth(0.50, 0.585, p) * (1 - smooth(0.68, 0.88, p)) : smooth(0.60, 0.73, p) * (1 - smooth(0.77, 0.97, p)) * 0.42;
-    volume.uniforms.uCloud.value = cloud;
-    volume.uniforms.uFront.value = front;
-    volume.uniforms.uLife.value = ignite * decay;
-    volume.uniforms.uMain.value = main;
-    volume.uniforms.uGrowth.value = cloud;
-    volume.mesh.visible = cloud > 0.002 && p < 0.99;
-    spark.spark.visible = p >= (isVce ? 0.415 : 0.415) && p <= 0.51;
-    spark.material.opacity = smooth(0.415, 0.44, p) * (1 - smooth(0.47, 0.51, p));
-    spark.light.intensity = ignite * decay * (isVce ? 4.2 : 2.2) * (api.assisted ? 1 : 0.65);
-    spark.light.position.set(ignition[0] - front * 0.15, ignition[1] + 0.35, ignition[2]);
+    const {cloud,front,flash,peak,ember,dust:dustLife}=cloudCues(p,isVce);
+    volume.uniforms.uCloud.value=cloud;
+    volume.uniforms.uFront.value=front;
+    volume.uniforms.uLife.value=flash;
+    volume.uniforms.uMain.value=peak;
+    volume.uniforms.uEmber.value=ember;
+    volume.mesh.visible=cloud>.002 && ((api.assisted&&api.cloudEnabled&&front<7.5)||flash+peak+ember>.001);
+    spark.spark.visible=p>=.389&&p<.483;
+    spark.material.opacity=smooth(.389,.42,p)*(1-smooth(.438,.483,p));
+    spark.light.intensity=flash*2.2+peak*12.+ember*1.5;
+    spark.light.position.set(ignition[0]-Math.min(front,5.)*(isVce?.31:.75),ignition[1]+.26,ignition[2]);
 
     if (pressure) {
-      pressure.layers.visible = api.assisted && pressureEnabled && p >= 0.52 && p <= 0.79;
+      pressure.layers.visible = api.assisted && pressureEnabled && p >= .59 && p <= .80;
       pressure.rings.forEach((ring, i) => {
-        const f = clamp01((p - 0.52 - i * 0.018) / 0.19);
+        const f = clamp01((p - .59 - i * .013) / .181);
         const radius = 0.25 + f * (4.4 + i * 0.7);
         ring.scale.setScalar(radius);
-        ring.material.opacity = pressure.layers.visible ? Math.sin(f * Math.PI) * 0.24 : 0;
+        ring.material.opacity = pressure.layers.visible ? Math.sin(f * Math.PI) * 0.44 : 0;
       });
     }
     if (dust) {
-      const dustLife = smooth(0.55, 0.61, p) * (1 - smooth(0.72, 0.88, p));
+      dust.dust.count=volume.uniforms.uSteps.value<30?44:dust.data.length;
       dust.dust.visible = dustLife > 0.002;
       dust.material.opacity = dustLife * 0.20;
-      for (let i = 0; i < dust.data.length; i++) {
+      for (let i = 0; i < dust.dust.count; i++) {
         const d = dust.data[i];
-        const f = clamp01((p - 0.55) / 0.30 + d.phase * 0.18);
+        const f = clamp01((p - .586) / .275 + d.phase * .13);
         const radius = d.radius * (0.45 + f * 0.85);
         dummy.position.set(ignition[0] + Math.cos(d.angle) * radius, 0.06 + Math.sin(f * Math.PI) * (0.18 + d.phase * 0.55), ignition[2] + Math.sin(d.angle) * radius);
-        dummy.scale.setScalar(d.size * (0.25 + f) * dustLife);
+        const size=d.size*(.38+f)*dustLife;
+        dummy.scale.set(size*1.40,size*.63,size);
         dummy.rotation.set(d.phase * 3, d.angle, f * 2);
         dummy.updateMatrix();
         dust.dust.setMatrixAt(i, dummy.matrix);
@@ -360,5 +379,5 @@ function createCloudEffects(mode) {
   return api;
 }
 
-export function createFlashFireEffects() { return createCloudEffects(1); }
-export function createVceEffects() { return createCloudEffects(2); }
+export function createFlashFireEffects(definition) { return createCloudEffects(1,definition); }
+export function createVceEffects(definition) { return createCloudEffects(2,definition); }

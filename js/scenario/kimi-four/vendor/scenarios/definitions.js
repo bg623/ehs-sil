@@ -47,7 +47,7 @@ export const SCENARIOS = [
     },
     labels: [
       { text: '主管 D0.15m · 高1.6m', position: [-3.2, 2.55, -0.2] },
-      { text: 'Anchor_Nozzle · +X', position: [-1.28, 2.10, 0], min: 0.08, scale: [2.0, 0.5, 1] },
+      { text: 'Anchor_Nozzle · +X', anchor:'Anchor_Nozzle', min: 0.08, scale: [2.0, 0.5, 1] },
       { text: 'Anchor_Ignition', position: [0.28, 2.25, 0], min: 0.24, max: 0.48, accent: '#e6c768', scale: [1.8, 0.45, 1] },
     ],
     anchors: { Anchor_Leak: [-1.28, 1.6, 0], Anchor_Nozzle: [-1.28, 1.6, 0], Anchor_Ignition: [0.28, 1.72, 0] },
@@ -75,8 +75,8 @@ export const SCENARIOS = [
     labels: [
       { text: 'Anchor_Leak · 释放点', position: [-1.28, 2.18, 0], scale: [2.0, 0.5, 1] },
       { text: 'Anchor_Ignition · 远端点火', position: [2.65, 2.20, 0.72], min: 0.24, accent: '#e6c768', scale: [2.2, 0.55, 1] },
-      { text: '未燃区 · 辅助轮廓', position: [-2.25, 2.75, 0.9], min: 0.40, max: 0.67, scale: [1.9, 0.48, 1] },
-      { text: '已燃区', position: [2.65, 2.75, -0.6], min: 0.58, max: 0.82, accent: '#e6c768', scale: [1.35, 0.40, 1] },
+      { text: '未燃区 · 辅助轮廓', position: [-2.25, 2.75, 0.9], min: 0.34, max: 0.573, cloudOnly: true, scale: [1.9, 0.48, 1] },
+      { text: '前沿已通过', position: [2.65, 2.75, -0.6], min: 0.48, max: 0.74, accent: '#e6c768', scale: [1.35, 0.40, 1] },
     ],
     anchors: { Anchor_Leak: [-1.28, 1.6, 0], Anchor_Ignition: [2.65, 1.52, 0.72] },
     cloudDomain: { center: [0.9, 1.55, 0.2], half: [5.0, 1.48, 2.30] }, cloudToggle: true,
@@ -123,8 +123,8 @@ export const SCENARIOS = [
     ],
     cameras: {
       overview: { label: '总览', position: [6.7, 4.7, 8.3], target: [0, 1.55, 0.55] },
-      interior: { label: '柜内近景', position: [3.5, 2.7, 4.1], target: [0, 1.45, -0.15], close: true, cutaway: true },
-      ignition: { label: '内部点火', position: [2.4, 2.15, 3.1], target: [0.34, 1.30, 0.20], close: true, cutaway: true },
+      interior: { label: '柜内近景', position: [4.7, 2.55, 1.15], target: [0, 1.45, -0.1], close: true, cutaway: true },
+      ignition: { label: '内部点火', position: [3.4, 1.88, .65], target: [0.34, 1.30, 0.20], close: true, cutaway: true },
       side: { label: '开口侧面', position: [5.8, 2.8, 3.6], target: [0, 1.75, 1.0] },
       vent: { label: '喷出全貌', position: [5.7, 4.0, 9.4], target: [0, 1.8, 2.1] },
       top: { label: '俯视', position: [0.01, 11.8, 1.2], target: [0, 0, 1.2] },
@@ -132,7 +132,7 @@ export const SCENARIOS = [
     labels: [
       { text: '设备柜 · 2.4×2.0×3.0m', position: [0, 3.55, 0], scale: [2.4, 0.60, 1] },
       { text: 'Anchor_Ignition · 柜内', position: [0.34, 1.90, 0.20], min: 0.12, max: 0.50, accent: '#e6c768', scale: [2.0, 0.50, 1] },
-      { text: 'Anchor_Vent · +Z', position: [1.05, 2.60, 1.04], min: 0.36, scale: [1.9, 0.48, 1] },
+      { text: 'Anchor_Vent · +Z', anchor: 'Anchor_Vent', min: 0.36, scale: [1.9, 0.48, 1] },
     ],
     anchors: { Anchor_Leak: [-0.55, 0.84, -0.12], Anchor_Ignition: [0.34, 1.30, 0.20], Anchor_Vent: [0, 1.80, 1.04] },
     ventDirection: [0, 0, 1], cloudToggle: true, cutawayToggle: true,

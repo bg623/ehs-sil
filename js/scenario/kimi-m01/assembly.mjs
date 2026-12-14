@@ -58,7 +58,12 @@ export function createM01Assembly(spec,lifecycle={}){
   // must not inherit the tank model's nonuniform scale a second time.
   const poolAnchor=equipment.getObjectByName('Anchor_Pool');
   equipment.remove(poolAnchor);poolAnchor.position.set(...localYup(layout.poolCenter));group.add(poolAnchor);
-  const effects=createEffects({leak:localYup(layout.leak),poolCenter:localYup(layout.poolCenter),poolRadius:layout.poolRadius});
+  const effects=createEffects({
+    leak:localYup(layout.leak),poolCenter:localYup(layout.poolCenter),poolRadius:layout.poolRadius,
+    // The open bore is scaled in both dimensions. Never widen a short/small
+    // site's stream through the metal of the downstream pipe.
+    boreScale:Math.min(...layout.scales.tank),
+  });
   group.add(effects.group);
   const yardSize=[Math.max(18,layout.dimensions.bundLengthM+6),Math.max(15,layout.dimensions.bundWidthM+6)];
   const yard=new THREE.Mesh(new THREE.BoxGeometry(yardSize[0],.12,yardSize[1]),palette.asphalt);

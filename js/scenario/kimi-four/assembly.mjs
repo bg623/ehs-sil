@@ -27,9 +27,11 @@ export function createFourAssembly(spec,lifecycle={}){
   m.fragmentShader=m.fragmentShader.replace('uniform sampler2D uOpaqueDepth;','uniform vec3 uDepthCamera; uniform sampler2D uOpaqueDepth;').replace('length(local-uCamLocal)','length(local-uDepthCamera)');
   m.uniforms.uDepthCamera={value:new THREE.Vector3()};
   m.fragmentShader=m.fragmentShader.replace(/farT\s*=\s*hit.y;/,'farT=min(hit.y,opaqueLimit());');
-  m.depthTest=false;m.needsUpdate=true;volumes.push(o);
+  // Rasterize exit faces even across the near plane. The ray-box intersection
+  // supplies the entry point; opaqueLimit() still stops at real equipment.
+  m.side=THREE.BackSide;m.depthTest=false;m.needsUpdate=true;volumes.push(o);
  });
- const labels=definition.labels.map((l,i)=>({key:i===0?'equipment':i===1?'leak':'ignition',important:i<3,text:l.text.replace('Anchor_Nozzle','喷口 / Nozzle').replace('Anchor_Leak','释放点 / Leak').replace('Anchor_Ignition','点火点 / Ignition').replace('Anchor_Vent','开口 / Vent'),point:toENU(l.position),min:l.min,max:l.max}));
+ const labels=definition.labels.map((l,i)=>({key:i===0?'equipment':i===1?'leak':'ignition',important:i<3,text:l.text.replace('Anchor_Nozzle','喷口 / Nozzle').replace('Anchor_Leak','释放点 / Leak').replace('Anchor_Ignition','点火点 / Ignition').replace('Anchor_Vent','开口 / Vent'),point:toENU(l.anchor?definition.anchors[l.anchor]:l.position),min:l.min,max:l.max,cloudOnly:l.cloudOnly}));
  let disposed=false;
  group.userData={visualAdapter:'kimi-four',sceneId:definition.id,code:definition.code,fixedGeometry:true,clockOwner:'workbench-frame-progress'};
  return {group,labels,effects,equipment,

@@ -9,6 +9,7 @@ import { APP_VERSION } from './version.mjs';
 import { createDaylightEnvironment } from './rendering/volume-environment.mjs';
 import {definitionFor,toENU} from './kimi-four/contract.mjs';
 import {labelActive} from './label-state.mjs';
+import {m01Progress} from './kimi-m01/contract.mjs';
 
 let liveRenderers = 0;
 const enu = (p) => new THREE.Vector3(...worldToThree(p));
@@ -201,6 +202,7 @@ export function create3d(host, onFail = () => {}) {
         node.textContent = descriptor.text;
       const show =
         labelsVisible &&
+        (!descriptor.cloudOnly || (cloudVisible && spec.visual.mode==='assisted')) &&
         labelActive(descriptor,frame) &&
         (labelDetail||important.includes(i)) &&
         (!descriptor.show ||
@@ -327,11 +329,14 @@ export function create3d(host, onFail = () => {}) {
       if(name==='top'){target={...center,z:.5};eye={x:center.x+.001,y:center.y-.001,z:sceneSpan*1.45};}
     }
     if(spec.visualAdapter==='kimi-m01'){
+      name=requestedName;
       const sx=g.diameterM/4,sy=g.heightM/4,toENU=([x,y,z])=>({x,y:-z,z:y});
       const leak=enu(a.leak),pool=enu(a.poolCenter);
       const presets={
         overview:{eye:[11.8*sx,8*sy,14.8*sx],target:[0,2.2*sy,.65*sx]},
         tank:{eye:[5.5*sx,4.5*sy,6*sx],target:[0,2.4*sy,0]},
+        side:{eye:[10.2*sx,3.9*sy,pool.z+.7*sx],target:[pool.x,1.55*sy,pool.z-.65*sx]},
+        back:{eye:[10.8*sx,6.1*sy,-5.0*sx],target:[pool.x,1.65*sy,pool.z-1.8*sx]},
         leak:{eye:[leak.x+3.35*sx,leak.y+1.83*sy,leak.z+3.07*sx],target:[leak.x,leak.y+.10*sy,leak.z-.23*sx]},
         pool:{eye:[pool.x+3.6*sx,pool.y+3.465*sy,pool.z+3.4*sx],target:[pool.x,pool.y+1.315*sy,pool.z-.05*sx]},
         top:{eye:[.01,Math.max(c.lengthM,c.widthM)*1.55,.9*sx],target:[0,0,.85*sx]},
@@ -429,7 +434,11 @@ export function create3d(host, onFail = () => {}) {
     const lightAnchor=spec.sceneId==='pool-fire'?spec.equipment.anchors.poolCenter:spec.process?.nozzle?.position;
     if(lightAnchor)fireLight.position.copy(enu({...lightAnchor,z:lightAnchor.z+1.0}));
     fireLight.color.set(spec.material.id==='methanol'?0x72b8ff:0xffa053);
-    fireLight.intensity=spec.visualAdapter==='kimi-four'?0:(frame.fireIntensity??(frame.fireVisible?1:0))*(spec.material.id==='methanol'?(spec.visual.mode==='natural'?.15:.8):2.4);
+    const t=m01Progress(frame.progress);
+    const lightCue=spec.visualAdapter==='kimi-m01'
+      ? THREE.MathUtils.smoothstep(t,.46,.52)*(1-THREE.MathUtils.smoothstep(t,.875,1))
+      : (frame.fireIntensity??(frame.fireVisible?1:0));
+    fireLight.intensity=spec.visualAdapter==='kimi-four'?0:lightCue*(spec.material.id==='methanol'?(spec.visual.mode==='natural'?.15:.8):2.4);
     if (typeof spec.visual.labelsVisible === "boolean")
       labelsVisible = spec.visual.labelsVisible;
     const mode =
@@ -440,7 +449,7 @@ export function create3d(host, onFail = () => {}) {
       spec.material.composition !== "pure"
         ? "；组分未确认，当前为通用教学效果"
         : "";
-    const nextNote = `${spec.material.name} · 写实演示 / 非项目计算 · ${mode}${uncertain}${pressureVisible?' · 压力传播示意（非超压结果）':''}${spec.visualAdapterNote?' · '+spec.visualAdapterNote:''}`;
+    const nextNote = `${spec.material.name} · 写实演示 / 非项目计算 · ${mode}${uncertain}${pressureVisible&&(spec.visualAdapter!=='kimi-four'||(spec.sceneId==='vce'&&spec.visual.mode==='assisted'))?' · 压力传播示意（非超压结果）':''}${spec.sceneId==='confined-deflagration'&&cutaway?' · 剖切 / 预设开口响应':''}${spec.visualAdapterNote?' · '+spec.visualAdapterNote:''}`;
     if (note.textContent !== nextNote) note.textContent = nextNote;
     host.dataset.sceneId = spec.sceneId;
     host.dataset.materialId = spec.material.id || "unconfirmed";
@@ -486,7 +495,7 @@ export function create3d(host, onFail = () => {}) {
       if(disposed||contextLost||!spec||!assembly?.group.visible)return Promise.reject(Error('当前3D场景不可导出'));
       const frozenSpec=structuredClone(spec),frozenFrame=structuredClone(frame),frozenCamera=camera.clone(),frozenLabels=structuredClone(assembly.labels),frozenDetail=labelDetail;
       const frozenImportant=frozenLabels.map((d,i)=>({d,i})).filter(({d})=>PRIMARY_LABEL_KEYS.has(d.key)||d.important).map(({i})=>i).slice(0,3);
-      const metadata={material:{id:frozenSpec.material.id,name:frozenSpec.material.name},scenario:{id:frozenSpec.sceneId,name:frozenSpec.scenario?.name||frozenSpec.sceneId},assisted:frozenSpec.visual.mode!=='natural',appVersion:APP_VERSION,visualAdapter:frozenSpec.visualAdapter||'native',progress:frozenFrame.progress,seed:frozenFrame.seed??1,noiseTime:frozenFrame.noiseTime,inputRevision:frozenSpec.inputRevision,quality,renderer:volume.stats().renderer,camera:cameraState(),cutaway,pressureAux:pressureVisible,cloudAux:cloudVisible,labelDetail:frozenDetail};
+      const metadata={material:{id:frozenSpec.material.id,name:frozenSpec.material.name},scenario:{id:frozenSpec.sceneId,name:frozenSpec.scenario?.name||frozenSpec.sceneId},assisted:frozenSpec.visual.mode!=='natural',appVersion:APP_VERSION,visualAdapter:frozenSpec.visualAdapter||'native',progress:frozenFrame.progress,seed:frozenFrame.seed??1,noiseTime:frozenFrame.noiseTime,inputRevision:frozenSpec.inputRevision,quality,renderer:stats().renderer,camera:cameraState(),cutaway,pressureAux:pressureVisible,cloudAux:cloudVisible,labelDetail:frozenDetail};
       return encodeFrame({...options,metadata,capture(width,height){
         const size=renderer.getSize(new THREE.Vector2()),ratio=renderer.getPixelRatio(),aspect=camera.aspect,savedTarget=renderer.getRenderTarget();
         try{
@@ -498,7 +507,7 @@ export function create3d(host, onFail = () => {}) {
         }
       },labelSnapshot(width,height){
         frozenCamera.aspect=width/height;frozenCamera.updateProjectionMatrix();frozenCamera.updateMatrixWorld();
-        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&labelActive(d,frozenFrame)&&projected.z>-1&&projected.z<1};});
+        return frozenLabels.map((d,i)=>{const projected=enu(d.point).project(frozenCamera);return {text:d.text,x:(projected.x+1)*width/2,y:(1-projected.y)*height/2,visible:(frozenDetail||frozenImportant.includes(i))&&(!d.cloudOnly||(metadata.cloudAux&&metadata.assisted))&&labelActive(d,frozenFrame)&&projected.z>-1&&projected.z<1};});
       }});
     },
     stats,

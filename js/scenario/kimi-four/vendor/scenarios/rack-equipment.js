@@ -53,23 +53,34 @@ function addFlange(group, x, materials, index) {
   group.add(bolts);
 }
 
-function addMainPipe(equipment, materials) {
+function addMainPipe(equipment, materials, outlet) {
   const piping = new THREE.Group();
   piping.name = 'Piping';
-  cylinder(piping, 'MainGasPipe_D0p15_H1p6', 0.075, 11.8, [0, 1.6, 0], materials.pipe, 'x', 32);
+  // J01 previously had a solid through-pipe and second flange *over* the
+  // release axis. Keep the real end at the authored anchor; the parallel run
+  // sits behind it. Other scenarios retain their original continuous pipe.
+  const end=outlet ? outlet[0] : 5.9;
+  cylinder(piping, 'MainGasPipe_D0p15_H1p6', 0.075, end+5.9, [(end-5.9)/2, 1.6, 0], materials.pipe, 'x', 32);
+  const downstream=new THREE.Group();
+  if(outlet){
+    torus(piping,'J01_NozzleLip',.075,.012,outlet,materials.steel,[0,Math.PI/2,0]);
+    downstream.position.z=-.62;
+    cylinder(downstream,'AdjacentLowerRun',.075,12.4,[0,1.6,0],materials.pipe,'x',24);
+  }
+  piping.add(downstream);
   cylinder(piping, 'AdjacentPipe_North', 0.055, 12.4, [0, 2.62, -1.35], materials.pipe, 'x', 20);
   cylinder(piping, 'AdjacentPipe_South', 0.065, 12.4, [0, 2.62, 1.35], materials.pipe, 'x', 20);
   cylinder(piping, 'UpperPipe', 0.045, 12.4, [0, 3.12, 0.85], materials.darkSteel, 'x', 16);
   addFlange(piping, -1.48, materials, 1);
-  addFlange(piping, -1.12, materials, 2);
-  addFlange(piping, 3.5, materials, 3);
+  addFlange(downstream, -1.12, materials, 2);
+  addFlange(downstream, 3.5, materials, 3);
   for (const [i, x] of [-5, 0.8, 5].entries()) {
     const support = new THREE.Group();
     support.name = `MainPipeSupport_${i + 1}`;
     box(support, 'SupportPost', [0.12, 1.35, 0.12], [x, 0.675, -0.92], materials.darkSteel);
     box(support, 'CantileverShoe', [0.16, 0.10, 1.02], [x, 1.39, -0.45], materials.darkSteel);
     box(support, 'BasePlate', [0.34, 0.06, 0.34], [x, 0.03, -0.92], materials.steel);
-    torus(support, 'PipeClamp', 0.09, 0.014, [x, 1.6, 0], materials.steel, [0, Math.PI / 2, 0]);
+    torus(support, 'PipeClamp', 0.09, 0.014, [x, 1.6, x>end?downstream.position.z:0], materials.steel, [0, Math.PI / 2, 0]);
     piping.add(support);
   }
   equipment.add(piping);
@@ -113,7 +124,7 @@ function addRack(equipment, materials, congested) {
   }
 }
 
-export function createRackEquipment(materials, { congested = false, ignition = [0.2, 1.65, 0] } = {}) {
+export function createRackEquipment(materials, { congested = false, jet=false, definition }) {
   const equipment = new THREE.Group();
   equipment.name = 'Equipment';
   equipment.userData = { units: 'metres', upAxis: '+Y', site: '16m × 12m fixed educational geometry' };
@@ -124,22 +135,18 @@ export function createRackEquipment(materials, { congested = false, ignition = [
   for (let x = -6; x <= 6; x += 2) box(site, `PadJointX_${x}`, [0.012, 0.006, 11.9], [x, 0.003, 0], jointMaterial);
   for (let z = -4; z <= 4; z += 2) box(site, `PadJointZ_${z}`, [15.9, 0.006, 0.012], [0, 0.003, z], jointMaterial);
   equipment.add(site);
-  addMainPipe(equipment, materials);
+  addMainPipe(equipment, materials, jet?definition.anchors.Anchor_Nozzle:null);
   addRack(equipment, materials, congested);
 
-  const anchors = {
-    Anchor_Leak: [-1.28, 1.6, 0],
-    Anchor_Nozzle: [-1.28, 1.6, 0],
-    Anchor_Ignition: ignition,
-  };
+  const anchors = definition.anchors;
   for (const [name, position] of Object.entries(anchors)) {
     const anchor = new THREE.Object3D();
     anchor.name = name;
     anchor.position.set(...position);
-    if (name === 'Anchor_Nozzle') anchor.userData.direction = [1, 0.06, 0];
+    if (name === 'Anchor_Nozzle') anchor.userData.direction = definition.nozzleDirection;
     equipment.add(anchor);
   }
   equipment.userData.anchors = anchors;
-  equipment.userData.nozzleDirection = [1, 0.06, 0];
+  equipment.userData.nozzleDirection = definition.nozzleDirection;
   return equipment;
 }

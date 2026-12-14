@@ -1,0 +1,22 @@
+[
+  {
+    "file": "app.mjs",
+    "bytes": 95837,
+    "gzipBytes": 29724
+  },
+  {
+    "file": "chunk-HAR2SBAH.mjs",
+    "bytes": 19746,
+    "gzipBytes": 6636
+  },
+  {
+    "file": "view-3d-U66TEMU2.mjs",
+    "bytes": 711178,
+    "gzipBytes": 194945
+  },
+  {
+    "file": "worker.mjs",
+    "bytes": 12104,
+    "gzipBytes": 4814
+  }
+]
