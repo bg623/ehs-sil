@@ -113,12 +113,13 @@
     {
       "name": "SAFETYOFFICE-RespiratoryProtection.pdf",
       "path": "SAFETYOFFICE-RespiratoryProtection.pdf",
-      "category": "其他",
+      "category": "职业健康",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "职业健康资料 · PDF格式",
       "tags": [
-        "其他",
+        "职业健康",
+        "呼吸防护",
         "英文",
         "pdf"
       ]
@@ -233,11 +234,14 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -523,11 +527,14 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -597,12 +604,15 @@
     {
       "name": "Manual handling assessment charts.pdf",
       "path": "Manual handling assessment charts.pdf",
-      "category": "管理体系",
+      "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
-        "其他",
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
         "pdf"
       ]
@@ -977,14 +987,14 @@
     {
       "name": "The SafeStart Games - MacLellan, Tantarelli.pdf",
       "path": "The SafeStart Games - MacLellan, Tantarelli.pdf",
-      "category": "人体工学",
+      "category": "SafeStart",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "SafeStart资料 · PDF格式",
       "tags": [
+        "SafeStart",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -1713,13 +1723,15 @@
     {
       "name": "人工搬运风险评估 评分表.xlsx",
       "path": "人工搬运风险评估 评分表.xlsx",
-      "category": "风险辨识",
+      "category": "人体工学",
       "format": "excel",
       "bilingual": false,
-      "description": "其他工具 · EXCEL格式",
+      "description": "人体工学资料 · EXCEL格式",
       "tags": [
-        "其他",
-        "英文",
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "中文",
         "excel"
       ]
     },
@@ -1794,11 +1806,14 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -1847,11 +1862,14 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -1925,11 +1943,14 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "人体工学工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -1964,12 +1985,15 @@
       "category": "人体工学",
       "format": "pdf",
       "bilingual": true,
-      "description": "人体工学工具 · PDF格式 · 中英双语",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "中文",
         "英文",
-        "pdf",
-        "人体工学"
+        "pdf"
       ]
     },
     {
@@ -2040,12 +2064,14 @@
     {
       "name": "RULA Employee Assessment Worksheet.docx",
       "path": "RULA Employee Assessment Worksheet.docx",
-      "category": "其他",
+      "category": "人体工学",
       "format": "word",
       "bilingual": false,
-      "description": "其他工具 · WORD格式",
+      "description": "人体工学资料 · WORD格式",
       "tags": [
-        "其他",
+        "人体工学",
+        "职业健康",
+        "上肢评估",
         "英文",
         "word"
       ]
@@ -2353,12 +2379,12 @@
     {
       "name": "OPCW_Report_on_Needs_and_Best_Practices_on_Chemical_Safety_and_Security_ManagementV3-2_1.2.pdf",
       "path": "OPCW_Report_on_Needs_and_Best_Practices_on_Chemical_Safety_and_Security_ManagementV3-2_1.2.pdf",
-      "category": "其他",
+      "category": "化学品管理",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "化学品管理资料 · PDF格式",
       "tags": [
-        "其他",
+        "化学品管理",
         "英文",
         "pdf"
       ]
@@ -2640,12 +2666,14 @@
     {
       "name": "LM-MMH-Metric-Scoring-Sheet-2020.pdf",
       "path": "LM-MMH-Metric-Scoring-Sheet-2020.pdf",
-      "category": "其他",
+      "category": "人体工学",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "人体工学资料 · PDF格式",
       "tags": [
-        "其他",
+        "人体工学",
+        "职业健康",
+        "人工搬运",
         "英文",
         "pdf"
       ]
@@ -2692,14 +2720,15 @@
     {
       "name": "Machine Safety Checklist设备安全检查简表(example).doc",
       "path": "Machine Safety Checklist设备安全检查简表(example).doc",
-      "category": "人体工学",
+      "category": "机械安全",
       "format": "word",
       "bilingual": false,
-      "description": "人体工学工具 · WORD格式",
+      "description": "机械安全资料 · WORD格式",
       "tags": [
+        "机械安全",
         "word",
         "英文",
-        "人体工学"
+        "中文"
       ]
     },
     {
@@ -2876,13 +2905,14 @@
     {
       "name": "GBZT 229.3—2025职业病危害作业分级标准 第3部分：高温作业 2026-02-01 实施.pdf",
       "path": "GBZT 229.3—2025职业病危害作业分级标准 第3部分：高温作业 2026-02-01 实施.pdf",
-      "category": "管理体系",
+      "category": "职业健康",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "职业健康资料 · PDF格式",
       "tags": [
-        "其他",
-        "英文",
+        "职业健康",
+        "高温作业",
+        "中文",
         "pdf"
       ]
     },
@@ -2971,12 +3001,15 @@
       "category": "人体工学",
       "format": "excel",
       "bilingual": true,
-      "description": "人体工学工具 · EXCEL格式 · 中英双语",
+      "description": "人体工学资料 · EXCEL格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
+        "MAC",
         "中文",
         "excel",
-        "英文",
-        "人体工学"
+        "英文"
       ]
     },
     {
@@ -3178,11 +3211,13 @@
     {
       "name": "2026_Environmental_Compliance_Roadmap.pptx",
       "path": "02 外企培训库/2026_Environmental_Compliance_Roadmap.pptx",
-      "category": "培训课件",
+      "category": "环境管理",
       "format": "ppt",
       "bilingual": false,
-      "description": "培训课件工具 · PPT格式",
+      "description": "环境管理资料 · PPT格式",
       "tags": [
+        "环境管理",
+        "环境合规",
         "英文",
         "培训课件",
         "ppt"
@@ -3411,11 +3446,14 @@
     {
       "name": "Manual Lifting Safety Training.pptx",
       "path": "02 外企培训库/入库/Manual Lifting Safety Training.pptx",
-      "category": "培训课件",
+      "category": "人体工学",
       "format": "ppt",
       "bilingual": false,
-      "description": "培训课件工具 · PPT格式",
+      "description": "人体工学资料 · PPT格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "人工搬运",
         "英文",
         "培训课件",
         "ppt"
@@ -3431,7 +3469,8 @@
       "tags": [
         "英文",
         "培训课件",
-        "ppt"
+        "ppt",
+        "化学品管理"
       ]
     },
     {
@@ -3476,40 +3515,47 @@
     {
       "name": "02 化学品安全管理培训 Chemical safety management.pptx",
       "path": "02 外企培训库/入库/007 设备 化学品和职业健康Machine Safety, Chemical & Occupational Health/02 化学品安全管理培训 Chemical safety management.pptx",
-      "category": "人体工学",
+      "category": "化学品管理",
       "format": "ppt",
       "bilingual": false,
-      "description": "人体工学工具 · PPT格式",
+      "description": "化学品管理资料 · PPT格式",
       "tags": [
+        "化学品管理",
         "英文",
         "ppt",
-        "人体工学"
+        "中文",
+        "培训课件"
       ]
     },
     {
       "name": "03 职业健康风险评价 Occupational Health Risk Assessment.pptx",
       "path": "02 外企培训库/入库/007 设备 化学品和职业健康Machine Safety, Chemical & Occupational Health/03 职业健康风险评价 Occupational Health Risk Assessment.pptx",
-      "category": "人体工学",
+      "category": "职业健康",
       "format": "ppt",
       "bilingual": false,
-      "description": "人体工学工具 · PPT格式",
+      "description": "职业健康资料 · PPT格式",
       "tags": [
+        "职业健康",
+        "风险辨识",
         "英文",
         "ppt",
-        "人体工学"
+        "中文",
+        "培训课件"
       ]
     },
     {
       "name": "01 机械安全管理 Machinery Safety Management.pptx",
       "path": "02 外企培训库/入库/007 设备 化学品和职业健康Machine Safety, Chemical & Occupational Health/01 机械安全管理 Machinery Safety Management.pptx",
-      "category": "人体工学",
+      "category": "机械安全",
       "format": "ppt",
       "bilingual": false,
-      "description": "人体工学工具 · PPT格式",
+      "description": "机械安全资料 · PPT格式",
       "tags": [
+        "机械安全",
         "英文",
         "ppt",
-        "人体工学"
+        "中文",
+        "培训课件"
       ]
     },
     {
@@ -3710,14 +3756,18 @@
     {
       "name": "办公人体工程学培训 Office Ergonomics Training.pptx",
       "path": "02 外企培训库/入库/010其他/办公人体工程学培训 Office Ergonomics Training.pptx",
-      "category": "培训课件",
+      "category": "人体工学",
       "format": "ppt",
       "bilingual": false,
-      "description": "培训课件工具 · PPT格式",
+      "description": "人体工学资料 · PPT格式",
       "tags": [
+        "人体工学",
+        "职业健康",
+        "办公工效学",
         "英文",
         "培训课件",
-        "ppt"
+        "ppt",
+        "中文"
       ]
     },
     {
@@ -4515,14 +4565,14 @@
     {
       "name": "Machine Guarding Assessment.xlsx",
       "path": "Insight EHS/Machine Guarding Assessment.xlsx",
-      "category": "人体工学",
+      "category": "机械安全",
       "format": "excel",
       "bilingual": false,
-      "description": "人体工学工具 · EXCEL格式",
+      "description": "机械安全资料 · EXCEL格式",
       "tags": [
+        "机械安全",
         "英文",
-        "excel",
-        "人体工学"
+        "excel"
       ]
     },
     {
@@ -4910,18 +4960,19 @@
       "tags": [
         "其他",
         "英文",
-        "pdf"
+        "pdf",
+        "化学品管理"
       ]
     },
     {
       "name": "危险化学品安全有关法律法规解读.pdf",
       "path": "培训课件23.8/危险化学品安全有关法律法规解读.pdf",
-      "category": "其他",
+      "category": "化学品管理",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "化学品管理资料 · PDF格式",
       "tags": [
-        "其他",
+        "化学品管理",
         "英文",
         "pdf"
       ]
@@ -4929,12 +4980,12 @@
     {
       "name": "危险化学品安全生产数字化智能化应用实践.pdf",
       "path": "培训课件23.8/危险化学品安全生产数字化智能化应用实践.pdf",
-      "category": "其他",
+      "category": "化学品管理",
       "format": "pdf",
       "bilingual": false,
-      "description": "其他工具 · PDF格式",
+      "description": "化学品管理资料 · PDF格式",
       "tags": [
-        "其他",
+        "化学品管理",
         "英文",
         "pdf"
       ]
@@ -4975,7 +5026,8 @@
       "tags": [
         "其他",
         "英文",
-        "pdf"
+        "pdf",
+        "化学品管理"
       ]
     },
     {
@@ -5921,12 +5973,14 @@
     {
       "name": "Office Ergonomics Self-Assessment Checklist.xlsx",
       "path": "01 外企EHS工具箱/Office Ergonomics Self-Assessment Checklist.xlsx",
-      "category": "隐患排查",
+      "category": "人体工学",
       "format": "excel",
       "bilingual": false,
-      "description": "其他工具 · EXCEL格式",
+      "description": "人体工学资料 · EXCEL格式",
       "tags": [
-        "其他",
+        "人体工学",
+        "职业健康",
+        "办公工效学",
         "英文",
         "excel"
       ]
@@ -7006,14 +7060,18 @@
     "人体工学",
     "人因与组织绩效",
     "其他",
+    "化学品管理",
     "培训课件",
-    "职业健康",
     "工艺安全",
+    "机械安全",
     "根源分析",
+    "环境管理",
     "管理体系",
     "绩效指标",
+    "职业健康",
     "行为安全",
     "隐患排查",
+    "风险评估",
     "风险辨识",
     "风险防控"
   ]

@@ -27,7 +27,7 @@ test('task router exposes four keyboard-operable tabs and matching panels', () =
 });
 
 test('homepage keeps operational hooks and orders proof before membership', () => {
-  assert.match(html, /css\/homepage-astra\.css\?v=20261005/);
+  assert.match(html, /css\/homepage-astra\.css\?v=20261230/);
   assert.match(html, /js\/homepage-astra\.js\?v=20261005/);
   assert.equal((html.match(/data-membership-status/g) || []).length, 2);
   assert.match(html, /data-feedback-entry="header"/);

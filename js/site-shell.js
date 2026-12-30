@@ -69,9 +69,9 @@
             navEntry(prefix + 'products/toolbox.html', '外企 EHS 工具箱', '模板、案例与持续更新资源') +
             navEntry(prefix + 'products/training.html', '外企 EHS 培训库', '课程与职业能力成长资源') +
             '</ul></li>' +
-            '<li class="nav-item has-dropdown" data-nav-section="about"><div class="nav-parent-row"><a class="site-shell-link nav-link" data-nav-section-link="about" href="' + prefix + 'index.html#value">了解 EHS-SIL</a><button class="nav-dropdown-toggle" type="button" aria-label="展开网站介绍选项" aria-expanded="false" aria-controls="' + aboutId + '"><span class="nav-chevron" aria-hidden="true"></span></button></div>' +
+            '<li class="nav-item has-dropdown" data-nav-section="about"><div class="nav-parent-row"><a class="site-shell-link nav-link" data-nav-section-link="about" href="' + prefix + 'index.html#about">了解 EHS-SIL</a><button class="nav-dropdown-toggle" type="button" aria-label="展开网站介绍选项" aria-expanded="false" aria-controls="' + aboutId + '"><span class="nav-chevron" aria-hidden="true"></span></button></div>' +
             '<ul class="nav-dropdown nav-dropdown-compact" id="' + aboutId + '">' +
-            navEntry(prefix + 'index.html#value', '网站能帮你做什么', '从问题到方法、工具与成果') +
+            navEntry(prefix + 'index.html#value', '主理人选读', '环境、职业健康与安全管理实践') +
             navEntry(prefix + 'index.html#about', '主理人与 EHS-SIL', '了解网站定位与专业背景') +
             navEntry(prefix + 'index.html#faq', '常见问题', '使用范围、资源与专业边界') +
             '</ul></li>' +
