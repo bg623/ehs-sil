@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs/promises';
+import { checkLibrary } from './library-browser.mjs';
 import {pathToFileURL} from 'node:url';
 const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
 const base=process.env.PMM_BASE_URL||'http://127.0.0.1:8773';
@@ -43,5 +44,6 @@ for(const width of [1440,390,320]){
   results.push({width,status:'passed',checks:['layout','shared navigation','improvement','recognition','preview invalidation','XSS text','Excel export','no telemetry or storage','clear']});await context.close();
 }
 const context=await browser.newContext();const page=await context.newPage();await page.goto(base+'/index.html',{waitUntil:'networkidle'});assert.ok(await page.locator('#practice-tools a[href="tools/pmm-coach.html"]').count());await page.goto(base+'/tools/index.html',{waitUntil:'networkidle'});await page.locator('#searchInput').fill('PMM');await page.waitForTimeout(450);assert.equal(await page.locator('#online-pmm').isVisible(),true);assert.equal(await page.locator('#online-moc').isVisible(),false);results.push({entryAndSearch:'passed'});await context.close();
+await checkLibrary(browser, base, out);
 console.log(JSON.stringify(results,null,2));await fs.writeFile(out+'/results.json',JSON.stringify(results,null,2));
 }finally{await browser.close();}
