@@ -41,6 +41,8 @@
 .read-story article > h3 { margin: 1.35em 0 .45em; color: #1d473e; font-size: 1.13em; }
 .read-story article > p:not([class]), .read-story .paper > ul, .read-story .paper > ol { margin-block: .85em; }
 .read-story :is(ul,ol):not(.steps) { padding-inline-start: 1.35rem; }
+.read-story article ul { list-style-type: disc; }
+.read-story article li::marker { color: #296653; }
 .read-story .meta, .read-story .note, .read-story .eyebrow { color: #526560; }
 .read-story .lead { color: #374e49; line-height: 1.85; font-size: 1.1em; }
 .read-story article img { max-width: 100%; height: auto; }
@@ -57,6 +59,7 @@
     padding: clamp(1.35rem, 4vw, 2.8rem); background: #0c4239; border-radius: 4px; color: white;
 }
 .read-topic :is(.hero,.hero2) h1 { margin: 0 0 .6em; color: #fff; font-size: clamp(1.6rem, 3.2vw, 2.25rem); }
+.read-topic .hero2 .lead { color: #e6f4ee; margin: 0; }
 .read-topic > h2 { margin-block: 1.5em .7em; color: var(--color-primary-hover); }
 .read-topic :is(.grid,.steps,.steps2) > * { min-width: 0; }
 .sil-catalog { min-height: 68vh; margin-bottom: 4rem; }
@@ -100,8 +103,18 @@
 .library-list span { color: #126558; font-weight: 600; }
 .library-list li[data-area=health] span { color: #295e80; }
 .library-list li[data-area=safety] span, .library-list li[data-area=incident] span { color: #8c510d; }
+/* Shared and legacy nav styles used different vertical gaps. Keep all three bars visible. */
+@media (max-width: 920px) {
+    :is(.sil-reading,.sil-library) .site-shell-header .nav-toggle {
+        display: flex; flex-direction: column; justify-content: center; align-items: center;
+        width: 44px; height: 44px; gap: 5px; padding: 8px; color: #143b33;
+    }
+    :is(.sil-reading,.sil-library) .nav-toggle span { flex: 0 0 2px; margin: 0; background: currentColor; }
+    :is(.sil-reading,.sil-library) .nav-toggle[aria-expanded="true"] span:first-child { transform: translateY(7px) rotate(45deg); }
+    :is(.sil-reading,.sil-library) .nav-toggle[aria-expanded="true"] span:last-child { transform: translateY(-7px) rotate(-45deg); }
+}
 @media (max-width: 760px) {
-    .library-top { display: grid; }
+    .library-top { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; }
     .library-find { width: 100%; }
     .library-mast { padding: 1.55rem 0 1rem; }
     .library-wrap, .sil-reading main.wrap { width: calc(100% - 2rem); }

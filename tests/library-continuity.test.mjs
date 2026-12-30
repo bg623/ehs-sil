@@ -24,6 +24,10 @@ test('catalog, reading and topic pages share navigation and link to real reading
                 articles.includes('href="' + file + '"'), file);
         }
     }
+    const dates = [...articles.matchAll(/<time datetime="([0-9-]+)">(?:发布|更新|校核) ([0-9-]+)<\/time>/g)];
+    assert.equal(dates.length, (articles.match(/<li data-area=/g) || []).length);
+    assert.ok(dates.every((m,i) => m[1] === m[2] && (!i || m[1] <= dates[i-1][1])));
+    assert.match(articles, /href="ehs-training-matrix-development-guide.html".*更新 2026-08-05/);
     assert.match(read('articles/ehs-training-matrix-development-guide.html'), /class="read-practice".*training-matrix\.html/);
     assert.match(read('articles/mac-manual-handling-assessment-guide.html'), /tools\/index\.html[^"]*#ergonomics/);
     assert.doesNotMatch(read('index.html'), />最新文章</);

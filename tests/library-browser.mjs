@@ -23,6 +23,17 @@ export async function checkLibrary(browser, base, out) {
                 const overflow = await page.evaluate(() => document.documentElement.scrollWidth - innerWidth);
                 assert.ok(overflow <= 1, name + ' overflow at ' + width + 'px by ' + overflow + 'px');
             }
+            async function checkMenu() {
+                if (width > 920) return;
+                const toggle = page.locator('.site-shell-header .nav-toggle');
+                assert.ok((await toggle.locator('span').first().boundingBox()).height >= 2);
+                await toggle.click();
+                const group = page.locator('[data-nav-section="tools"]');
+                await group.locator('button').first().click();
+                await group.locator('a[href$="training-matrix.html"]').waitFor();
+                await toggle.click();
+                assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+            }
             await page.goto(base + '/index.html');
             await inspect('home');
             await page.locator('#value').evaluate(el => window.scrollTo(0,el.getBoundingClientRect().top + scrollY - 100));
@@ -36,6 +47,8 @@ export async function checkLibrary(browser, base, out) {
             }
             await page.goto(base + '/articles/index.html');
             await inspect('articles');
+            await checkMenu();
+            if (width <= 760) assert.ok((await page.locator('#articleSearch').boundingBox()).width > width * 0.8);
             await page.locator('[data-area-link=health]').click();
             await page.locator('[data-area-link=health][aria-current=true]').waitFor();
             assert.ok(await page.locator('li[data-area=health] a[href*="mac-manual"]').isVisible());
@@ -44,14 +57,19 @@ export async function checkLibrary(browser, base, out) {
             await page.locator('.library-list a[href*="ehs-training-matrix"]').click();
             await page.locator('.site-shell-header').waitFor();
             await inspect('reading');
+            await checkMenu();
             await page.locator('.read-practice a').click();
             await page.waitForURL('**/tools/training-matrix.html*');
             await page.goto(base + '/topics/process-safety.html');
             await inspect('topic');
+            await page.goto(base + '/topics/chemical-safety-management.html');
+            await inspect('chemicals');
             await page.goto(base + '/tools/index.html');
             const occupational = page.locator('#categoryFilters [data-filter="职业健康"]');
             await occupational.waitFor();
             await inspect('tools');
+            await checkMenu();
+            assert.equal(await page.locator('.library-top .tool-feedback-link').count(), 0);
             await occupational.click();
             assert.equal(await occupational.locator('small').innerText(), String(health.length));
             assert.ok((await page.locator('#resultCount').innerText()).includes(health.length + ' / ' + files.length));
