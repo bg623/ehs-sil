@@ -1,4 +1,4 @@
-import{statusCode,buildPlan}from'./training-matrix-engine.mjs';
+import{statusCode,buildPlan}from'./training-matrix-engine.mjs?v=20261231';
 
 const statusLabel={effective:'已生效',upcoming:'即将实施（不作为当前生效依据）',best_practice:'国际最佳实践（非法定）',needs_review:'企业复核'};
 const levelLabel={mandatory:'明确最低要求',conditional:'条件适用',recommended:'风险/最佳实践建议'};
@@ -53,12 +53,19 @@ export function buildTrainingWorkbook(ExcelJS,result,data,state,date=new Date().
 
   const info=workbook.addWorksheet('依据与使用说明');
   info.addRows([
-    ['EHS-SIL 培训矩阵生成器',`V${result.version}`],['文档状态',result.document_status==='draft_pending_confirmation'?'待确认底稿':'已完成关键属性判断的需求底稿'],['生成日期',date],['法规版本核验日期',data.verified_at],['适用基线',data.jurisdiction],['行业',industry],
+    ['EHS-SIL 培训矩阵生成器',`V${result.version}`],['文档状态',result.document_status==='draft_pending_confirmation'?'待确认底稿':'已完成关键属性判断的需求底稿'],['生成日期',date],['初始基线核验日期',data.verified_at],['适用基线',data.jurisdiction],['行业',industry],
     ['选择岗位',result.roles.map(x=>x.name).join('、')],['人员状态',(state.personnelStatuses||[]).map(id=>data.personnel_statuses.find(x=>x.id===id)?.name).filter(Boolean).join('、')||'常规在岗'],['选择风险/作业',state.risks.map(id=>data.risks.find(x=>x.id===id)?.name).filter(Boolean).join('、')],
+    ...(data.aq_review ? [['AQ 专项复核日期',data.aq_review.reviewed_at, '仅限下列标准',join(result.source_catalog.filter(s=>data.aq_review.source_ids.includes(s.source_id)).map(s=>s.document_number))]] : []),
+    ...(result.pending_sources.length ? [['需复核依据',join(result.pending_sources.map(s=>s.document_number||s.title))]] : []),
     ['适用边界',data.scope_note],['免责声明','本工具用于建立培训需求初稿，不构成合规结论。企业应结合所在地法规、行业要求、许可条件、岗位风险和内部制度完成复核。'],
-    [],['法规/依据','文件号','层级','条款/范围','发布机构','实施日期','状态','官方链接','核验说明'],
-    ...data.sources.map(source=>[source.title,source.document_number||'',source.source_type,source.article||'',source.authority,source.effective_date||'',statusLabel[source.status]||source.status,source.official_url,source.verification_note])
+    [],['法规/依据','文件号','层级','条款/范围','发布机构','实施日期','状态','官方链接','核验说明','核验日期','本次明细引用'],
+    ...result.source_catalog.map(source=>[source.title,source.document_number||'',source.source_type,source.article||'',source.authority,source.effective_date||'',statusLabel[source.status]||source.status,source.official_url,source.verification_note,source.verified_at||'',result.requirements.some(r=>r.source_ids.includes(source.source_id))?'已引用，需复核':'未引用'])
   ]);
   styleSheet(info);
+  const sourceHeader=info.rowCount-result.source_catalog.length;
+  info.autoFilter={from:{row:sourceHeader,column:1},to:{row:info.rowCount,column:info.columnCount}};
+  info.getRow(sourceHeader).font={bold:true};
+  info.getColumn(9).width=54;
+  info.getColumn(11).width=22;
   return{workbook,industryName:industry,date};
 }

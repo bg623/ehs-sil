@@ -36,12 +36,12 @@
       article: 'tools/regulations.html'
     },
     'training-matrix.html': {
-      id: 'training-matrix', version: '0.3.2', status: '免费可用',
+      id: 'training-matrix', version: '0.3.3', status: '免费可用',
       output: '培训矩阵 / 计划与缺口 / Excel', storage: '本浏览器自动保存选择', rights: '生成与导出均无需会员',
       purpose: '建立岗位培训需求初稿；不用于发证、确认人员资质或替代专项培训。',
       input: '准备行业、岗位与风险活动，不输入真实人员姓名、证件号码或企业机密。',
       steps: '选择行业岗位 → 确认重点条件 → 生成矩阵 → 复核要求 → 导出。',
-      example: '虚构练习：制造业 + 维修岗位 + 设备检维修风险。生成后查看矩阵、培训计划与待核验清单。',
+      example: '教学示例 · 选“通用制造”和“生产操作人员”，在人员状态勾选“转岗”。生成后查看“岗位操作规程与异常处置”，再把考核人、实操结果和补训安排补到本厂记录中。',
       review: '区分法规明确要求、条件适用与风险建议；复核地区、岗位风险、资格条件、频次和学时。',
       backup: '用同一浏览器继续编辑；离开前导出 Excel 留档。当前无项目导入功能，清除本地数据仅清除此工具的选择。',
       article: 'articles/ehs-training-matrix-development-guide.html'

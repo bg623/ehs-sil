@@ -1,12 +1,17 @@
 <!DOCTYPE html><html lang="zh-CN"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1.0"><title>风险观察、未遂事件还是实际事件？三问分类法与场景对照 | EHS-SIL</title><meta name="description" content="工具未系挂、已经坠落、造成伤害分别报什么？用“后果—险情—风险”三问法区分风险观察、未遂事件与实际事件，并处理泄漏、屏障失效和工艺越限等难题。"><meta name="keywords" content="未遂事件,风险观察,near miss,actual incident,potential incident,事故分类,险兆事件,安全观察"><link rel="canonical" href="https://ehs-sil.com/articles/near-miss-risk-observation-actual-incident-classification-guide.html"><link rel="stylesheet" href="../css/style.css"><script type="application/ld+json">{"@context":"https://schema.org","@type":"Article","headline":"风险观察、未遂事件还是实际事件？三问分类法与场景对照","description":"工具未系挂、已经坠落、造成伤害分别报什么？用“后果—险情—风险”三问法区分风险观察、未遂事件与实际事件，并处理泄漏、屏障失效和工艺越限等难题。","datePublished":"2026-09-24","dateModified":"2026-09-24","author":{"@type":"Person","name":"John Yu"},"publisher":{"@type":"Organization","name":"EHS-SIL"},"mainEntityOfPage":"https://ehs-sil.com/articles/near-miss-risk-observation-actual-incident-classification-guide.html"}</script><script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{"@type":"Question","name":"扳手没有系挂但尚未掉落，应该报什么？","acceptedAnswer":{"@type":"Answer","text":"可按企业内部口径报风险观察，因为危险状态存在，但异常事件尚未发生；同时依据潜在严重度决定是否立即升级和停工。"}},{"@type":"Question","name":"工具已经坠落但没有砸到人，属于风险观察吗？","acceptedAnswer":{"@type":"Answer","text":"通常不再只是风险观察。工具坠落这一异常事件已经发生，可按未遂事件处理，并记录当时哪道屏障起作用、潜在后果及调查深度。"}},{"@type":"Question","name":"没有人员受伤，就一定不是实际事件吗？","acceptedAnswer":{"@type":"Answer","text":"不是。设备损坏、物料失控释放、火情、环境或质量损失都是实际后果。实际分类与伤害严重度应分层记录。"}},{"@type":"Question","name":"发现安全阀或联锁失效，一定算未遂事件吗？","acceptedAnswer":{"@type":"Answer","text":"不一定。若只是检查发现、没有真实工况要求其动作，可先作为关键屏障缺陷或高优先级风险观察并升级；若危险工况已经发生而屏障未动作，靠其他措施避免后果，则更符合未遂事件。"}}]}</script><script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?77c75d1a7737386055212c64df8ff967";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script><style>*{box-sizing:border-box}body{margin:0;background:#f4f0e8;color:#263238;font-family:'Helvetica Neue',Arial,'Noto Sans SC',sans-serif;line-height:1.8}.wrap{max-width:850px;margin:36px auto;padding:0 22px}.paper{background:#fff;padding:42px;border-radius:12px;box-shadow:0 8px 30px rgba(13,40,54,.08)}h1{font-size:34px;line-height:1.35;color:#0d2836;margin:10px 0 16px}h2{color:#0d5967;margin-top:38px;border-bottom:1px solid #d8e3e3;padding-bottom:8px}h3{color:#1a4b5c;margin-top:25px}.meta,.note{color:#6c7a80;font-size:14px}.lead{font-size:18px;color:#405158}.box{background:#f7f5ef;border-radius:8px;padding:18px 24px;margin:20px 0}.alert{background:#fff3dd;border-left:5px solid #e4a23a;padding:18px 22px;margin:24px 0}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;margin:18px 0}th,td{border:1px solid #d8e3e3;padding:10px;text-align:left;vertical-align:top}th{background:#e9f1f1}.cta{margin:40px 0 16px;padding:28px;background:#0d2836;color:#fff;border-radius:10px}.cta h2{color:#fff;border:0;margin-top:0}.cta a{display:inline-block;margin-top:8px;padding:11px 18px;border-radius:6px;background:#e4b65b;color:#0d2836;text-decoration:none;font-weight:700}.source a,.related a{color:#0d5967}.source{margin-top:28px;padding-top:20px;border-top:1px solid #ddd;font-size:14px}@media(max-width:640px){.paper{padding:25px 20px}h1{font-size:27px}}</style>
 <link rel="stylesheet" href="../css/ehs-library.css?v=20261230">
 <link rel="icon" type="image/jpeg" href="../assets/ehs-sil-logo-original.jpg">
+<link rel="stylesheet" href="../css/field-finder.css?v=20261231">
 </head><body class="sil-reading" data-site-shell-features="local"><div data-site-shell-header data-prefix="../" data-mode="light">
     <a class="reading-home" href="../index.html">EHS-SIL 首页</a>
 </div><main class="wrap read-story" id="main-content">
 <nav class="read-crumb" aria-label="阅读导航"><a href="../index.html">首页</a><a href="index.html">全部文章</a><a href="index.html#incident">事故与应急</a></nav>
 <article class="paper"><p class="meta">事件报告 · Near Miss · 2026-09-24</p><h1>风险观察、未遂事件还是实际事件？三问分类法与场景对照</h1>
 <p class="lead">扳手没有系挂、已经从高处掉落、或者砸伤了人，是三个不同阶段。分类不要先争英文名称，先确认事实发展到了哪一步，再评价潜在后果和调查深度。</p>
+<nav class="reading-next" aria-label="阅读与实操">
+    <a href="#practice-step">对照 7 类现场场景 <span aria-hidden="true">↓</span></a>
+    <a href="../tools/incident-learning.html?utm_source=seo&amp;utm_medium=article&amp;utm_campaign=incident_learning_tool&amp;utm_content=near-miss-risk-observation-actual-incident-classification-guide">打开 LFI 调查工具 <span aria-hidden="true">→</span></a>
+</nav>
 <div class="alert"><strong>给一线员工的三问：</strong>已有伤害、损坏、失控释放、火情、环境或质量损失吗？有，先报实际事件。没有后果，但东西已掉下、车已急刹、人已踩空、设备已意外动作或工艺已越限吗？有，报未遂事件。事情尚未发生，只发现危险行为、异常状态或管理漏洞，报风险观察；关键屏障不可用时立即升级。</div>
 <h2>先把三个概念分开</h2>
 <div class="table-wrap"><table><thead><tr><th>企业内部分类</th><th>判断边界</th><th>扳手案例</th><th>下一步</th></tr></thead><tbody>
@@ -18,7 +23,7 @@
 <h2>实际分类与潜在严重度必须分开</h2>
 <p>“发生到了哪一步”决定实际分类；“最坏可能造成什么”决定升级、调查深度和管理关注。工具未系挂可以仍是风险观察，但潜在后果可能致命；一次小擦伤属于实际事件，即使医学严重程度较低。表单最好把两个字段分开：</p>
 <ul><li><strong>实际结果：</strong>无后果、急救、医疗处理、损工、设备损坏、释放、环境或质量损失等；</li><li><strong>潜在严重度：</strong>若时间、位置或防护层略有不同，合理可信的最严重后果；</li><li><strong>事件事实：</strong>发生了什么、能量如何移动、哪道屏障被挑战或发挥作用；</li><li><strong>调查级别：</strong>依据企业矩阵，由EHS与专业人员复核，而不是由初报员工猜测。</li></ul>
-<h2>七类现场场景对照</h2>
+<h2 id="practice-step">七类现场场景对照</h2>
 <div class="table-wrap"><table><thead><tr><th>场景</th><th>风险观察</th><th>未遂事件</th><th>实际事件</th></tr></thead><tbody>
 <tr><td>高处作业</td><td>工具未系挂</td><td>工具坠落，未造成人员或设备损害</td><td>砸伤人员或损坏设备</td></tr>
 <tr><td>滑倒绊倒</td><td>通道有油污、电缆</td><td>人员滑倒或绊倒，确认无伤无损</td><td>造成擦伤、扭伤等后果</td></tr>
@@ -29,6 +34,7 @@
 <tr><td>动火</td><td>周边可燃物未清理</td><td>火星落入可燃物但未引燃，及时停止清理</td><td>可燃物被引燃并形成火情</td></tr>
 </tbody></table></div>
 <p>班前会可以用同一场景连续问三次：“风险还在时是什么？险情发生时是什么？后果出现后是什么？”这比让员工背定义更容易建立共同口径。</p>
+<p><strong>教学示例 · 写一条能继续调查的记录</strong>　“更换照明灯时，扳手从平台掉到下方通道。经现场核查，无人受伤、设备无损。通道当时是否有人经过，隔离措施何时设置，待核实。”按本文口径可先记为未遂事件。录入 LFI 时，把现场事实和待核实问题分开，另评估潜在后果。企业内部分类与法定报告义务应分别核对。</p>
 <h2>未遂事件不只发生在人身伤害场景</h2>
 <p>Near miss不应被缩窄为“差一点伤到人”。设备意外启动、错误送电、拆法兰时残余压力喷出、吊带断裂、氧含量报警撤离、化学品飞溅到面屏，以及工艺参数越限后保护系统成功动作，都可能暴露控制缺陷。</p>
 <p>工艺安全还要记录真实的过程异常与被挑战的防护层。CCPS过程安全指标使用Tier 1—4框架监测从重大过程安全事件到挑战安全系统、工艺偏离和管理系统表现的不同层级；该框架不能机械等同于企业表单中的Actual、Potential、Observation。</p>
