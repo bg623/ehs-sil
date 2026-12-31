@@ -1,7 +1,7 @@
-import { generateMatrix, statusCode, buildPlan, escapeText, cleanCustomRole } from './training-matrix-engine.mjs';
-import { buildTrainingWorkbook } from './training-matrix-export.mjs';
+import { generateMatrix, statusCode, buildPlan, escapeText, cleanCustomRole } from './training-matrix-engine.mjs?v=20261231';
+import { buildTrainingWorkbook } from './training-matrix-export.mjs?v=20261231';
 
-const CATALOG = '../data/training-matrix/catalog-v0.3.json';
+const CATALOG = '../data/training-matrix/catalog-v0.3.json?v=20261231';
 const KEY = 'ehs_sil_training_matrix_v03';
 const OLD_KEYS = ['ehs_sil_training_matrix_v02', 'ehs_sil_training_matrix_v01'];
 const TOTAL_STEPS = 3;
@@ -255,10 +255,19 @@ function makeResult() {
 function renderResults() {
   const requirements = result.requirements;
   const count = level => requirements.filter(item => item.requirement_level === level).length;
-  $('summary').innerHTML = [[result.roles.length, '岗位'], [result.topics.length, '培训主题'], [count('mandatory'), 'M 法定明确要求'], [count('conditional'), 'C 条件/职责推导'], [count('recommended'), 'R 风险/最佳实践'], [result.pending_applicability.length + result.pending_special_checks.length, '待确认事项']].map(([value, label]) => `<div class="tm-stat"><strong>${value}</strong>${label}</div>`).join('');
-  const upcoming = data.sources.filter(source => source.status === 'upcoming');
+  $('summary').innerHTML = [[result.roles.length, '岗位'], [result.topics.length, '培训主题'], [count('mandatory'), 'M 法定明确要求'], [count('conditional'), 'C 条件/职责推导'], [count('recommended'), 'R 风险/最佳实践'], [result.pending_applicability.length + result.pending_special_checks.length + result.pending_sources.length, '待确认事项']].map(([value, label]) => `<div class="tm-stat"><strong>${value}</strong>${label}</div>`).join('');
+  const catalog = result.source_catalog;
+  const aq = catalog.filter(s => data.aq_review?.source_ids.includes(s.source_id));
+  const matched = new Set(requirements.flatMap(r => r.source_ids));
+  const dates = (label, rows, showMatch = false) => rows.length ? `<details><summary>${escapeText(label)}</summary>${rows.map(s =>
+    `<p><a href="${escapeText(s.official_url)}" target="_blank" rel="noopener">${escapeText(s.document_number || s.title)}</a> · ${escapeText(sourceStatus[s.status] || s.status)}${s.effective_date ? ' · 实施日期 ' + escapeText(s.effective_date) : ''}${showMatch ? (matched.has(s.source_id) ? ' · 本次条件匹配，需复核' : ' · 未列入本次培训明细') : ''}<br>${escapeText(s.verification_note)}</p>`
+  ).join('')}</details>` : '';
+  const review = dates(`AQ 专项复核 · ${data.aq_review?.reviewed_at} · ${aq.length} 项（按岗位及风险匹配）`, aq, true)
+    + dates('以下标准尚未实施，不作为当前生效依据', catalog.filter(s => s.status === 'upcoming'))
+    + dates('到期需复核的来源', catalog.filter(s => s.review_due));
+  const pending = result.pending_sources.length ? `<p><strong>需复核依据：</strong>${result.pending_sources.map(s=>escapeText(s.document_number || s.title)).join('、')}，复核前不可据此确认已生效。</p>` : '';
   const statusText = result.document_status === 'draft_pending_confirmation' ? '待确认底稿：不得作为最终适用性结论' : '已完成关键属性判断的培训需求底稿';
-  $('basis').innerHTML = `<div class="tm-document-status"><strong>${statusText}</strong></div><div><strong>适用基线：</strong>${escapeText(data.jurisdiction)}｜规则库 V${escapeText(data.version)}｜核验日期 ${escapeText(data.verified_at)}</div><p>${escapeText(data.scope_note)}</p>${result.pending_applicability.length ? `<p><strong>待确认企业属性：</strong>${result.pending_applicability.map(item => escapeText(item.name)).join('、')}</p>` : ''}${result.pending_special_checks.length ? `<p><strong>待确认特殊作业身份：</strong>${result.pending_special_checks.map(item => escapeText(item.label)).join('、')}</p>` : ''}<details><summary>查看 ${upcoming.length} 项即将实施标准（不作为当前已生效依据）</summary>${upcoming.map(source => `<p><a href="${escapeText(source.official_url)}" target="_blank" rel="noopener">${escapeText(source.title)}（${escapeText(source.document_number)}）</a>｜实施日期 ${escapeText(source.effective_date)}</p>`).join('')}</details>`;
+  $('basis').innerHTML = `<div class="tm-document-status"><strong>${statusText}</strong></div><div><strong>适用基线：</strong>${escapeText(data.jurisdiction)}｜规则库 V${escapeText(data.version)}｜初始基线核验 ${escapeText(data.verified_at)}</div><p>${escapeText(data.scope_note)}</p>${result.pending_applicability.length ? `<p><strong>待确认企业属性：</strong>${result.pending_applicability.map(item => escapeText(item.name)).join('、')}</p>` : ''}${result.pending_special_checks.length ? `<p><strong>待确认特殊作业身份：</strong>${result.pending_special_checks.map(item => escapeText(item.label)).join('、')}</p>` : ''}${pending}${review}`;
   const cell = (role, topic) => {
     const item = requirements.find(requirement => requirement.role_id === role.id && requirement.topic_id === topic.topic_id);
     const code = item ? statusCode(item.requirement_level) : 'N/A';
@@ -276,7 +285,7 @@ const sourceStatus = { effective: '已生效', upcoming: '即将实施', best_pr
 const competence = { awareness: '知晓', knowledge: '知识掌握', practical: '现场实操', authorized: '授权胜任', certified: '法定资格/持证', management: '管理履职', rescue: '救援实操' };
 
 function detailHtml(item) {
-  const sources = item.sources.map(source => `<span class="tm-source"><span class="tm-source-badge status-${escapeText(source.status)}">${escapeText(source.source_type)} · ${escapeText(sourceStatus[source.status] || source.status)}</span><a href="${escapeText(source.official_url)}" target="_blank" rel="noopener">${escapeText(source.title)}${source.document_number ? `（${escapeText(source.document_number)}）` : ''}${source.article ? ` ${escapeText(source.article)}` : ''}</a>${source.effective_date ? `<small>实施：${escapeText(source.effective_date)}</small>` : ''}</span>`).join('');
+  const sources = item.sources.map(source => `<span class="tm-source"><span class="tm-source-badge status-${escapeText(source.status)}">${escapeText(source.source_type)} · ${escapeText(sourceStatus[source.status] || source.status)}</span><a href="${escapeText(source.official_url)}" target="_blank" rel="noopener">${escapeText(source.title)}${source.document_number ? `（${escapeText(source.document_number)}）` : ''}${source.article ? ` ${escapeText(source.article)}` : ''}</a>${source.effective_date ? `<small>实施：${escapeText(source.effective_date)}</small>` : ''}${data.aq_review?.source_ids.includes(source.source_id) || source.review_due ? `<small>${escapeText(source.verification_note)}</small>` : ''}</span>`).join('');
   const publicId = item.rule_ids[0] || item.topic.topic_id || '';
   return `<article class="tm-detail"><h4>${escapeText(item.role_name)}｜${escapeText(item.topic.title_zh)} <span class="tm-code code-${statusCode(item.requirement_level)}">${statusCode(item.requirement_level)}</span></h4><p><strong>依据性质：</strong>${item.basis_kinds.map(kind => escapeText(basisLabel[kind] || kind)).join('；')}</p><p><strong>匹配原因：</strong>${item.reasons.map(escapeText).join('；')}</p><div><strong>法规/依据：</strong><div class="tm-sources">${sources || '企业风险评估/内部制度'}</div></div><p><strong>培训时机：</strong>${item.training_triggers.map(escapeText).join('；')}<br><strong>培训频次：</strong>${item.frequencies.map(escapeText).join('；') || '由企业基于风险确定'}${item.drill_frequencies.length ? `<br><strong>演练频次：</strong>${item.drill_frequencies.map(escapeText).join('；')}` : ''}${item.minimum_durations.length ? `<br><strong>最低学时：</strong>${item.minimum_durations.map(escapeText).join('；')}` : ''}</p><p><strong>目标能力：</strong>${item.competence_levels.map(level => escapeText(competence[level] || level)).join('、')}　<strong>培训方式：</strong>${item.topic.delivery_methods.map(escapeText).join('、')}</p><p><strong>效果验证：</strong>${[...new Set([...item.assessment_requirements, ...item.topic.assessment_methods])].map(escapeText).join('；')}<br><strong>记录证据：</strong>${[...new Set([...item.record_requirements, ...item.topic.evidence_examples])].map(escapeText).join('；')}</p><small>命中规则：${item.rule_ids.map(escapeText).join('、')}｜企业内部复核：需要</small><p class="no-print"><a class="tool-feedback-link" href="../feedback.html?type=content_issue&amp;tool=training-matrix&amp;entry=result&amp;id=${encodeURIComponent(publicId)}&amp;toolVersion=0.3.1&amp;dataVersion=${encodeURIComponent(data.version)}" data-feedback-open data-feedback-tool="training-matrix" data-feedback-entry="result" data-public-entry-id="${escapeText(publicId)}" data-tool-version="0.3.1" data-data-version="${escapeText(data.version)}">这条要求有疑问？反馈</a></p></article>`;
 }

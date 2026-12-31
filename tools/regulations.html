@@ -55,6 +55,12 @@ body{font-family:var(--font-sans);color:var(--text);background:var(--bg);-webkit
             .dl-btn{display:inline-block;padding:.15rem .5rem;font-size:.7rem;background:var(--primary);color:#fff;border:none;border-radius:3px;cursor:pointer;transition:all .2s}
             .dl-btn:hover{background:var(--primary-dark)}
             .item{position:relative}
+@media(max-width:640px){
+    .tabs{flex-wrap:wrap}
+    .list .item>div{flex-direction:column;gap:.45rem}
+    .list .item>div>div{max-width:100%;overflow-wrap:anywhere}
+    .list .item>div>div:last-child{margin-left:0!important;white-space:normal!important}
+}
 </style>
 <script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?77c75d1a7737386055212c64df8ff967";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script>
 <script src="../js/analytics.js"></script></head>
@@ -97,10 +103,13 @@ body{font-family:var(--font-sans);color:var(--text);background:var(--bg);-webkit
 
 <script>
 var data = [];
-fetch('../data/regulations.json?v=20260813').then(function(r){return r.json()}).then(function(d){
+fetch('../data/regulations.json?v=20261231').then(function(r){return r.json()}).then(function(d){
     data = d.regulations;
+    var number = /^#number=([a-z]{2,6}\d{2,12})$/i.exec(location.hash);
+    var input = document.getElementById('searchInput');
+    if(number && !input.value) input.value = number[1].toUpperCase();
+    currentQuery = input.value.trim().toLowerCase();
     render();
-    document.getElementById('count').textContent = data.length + ' 条法规标准';
 });
 
 var currentTab = 'all';
@@ -174,11 +183,18 @@ function matchesTab(r){
 }
 
 
+function regulationCSV(items){
+    var bom = '\uFEFF';
+    var rows = [['法规名称','英文名称','标准编号','发布机构','年份','类型','分类','国家/地区','来源类别','下载政策','官方链接','实施日期','专项复核状态','状态核验日期']];
+    items.forEach(function(r){
+        rows.push([r.cn,r.en||'',r.num||'',r.auth||'',r.yr||'',r.type||'',r.cat||'',r.jurisdiction||r.c||'',r.sourceCategory||'',r.downloadPolicy||'',r.officialSourceUrl||r.link||'',r.effectiveDate||'',r.statusReviewedAt?r.status:'',r.statusReviewedAt||'']);
+    });
+    return bom + rows.map(function(r){return r.map(function(c){return '"'+(c||'').toString().replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+}
+
 function downloadReg(r){
     if(window.EhsSilAnalytics) window.EhsSilAnalytics.track('export_click', {toolId:'regulation-search', pageType:'regulation_search', sourceChannel:'site'});
-    var bom = '\uFEFF';
-    var csv = bom + '法规名称,英文名称,标准编号,发布机构,年份,类型,分类,国家/地区,来源类别,下载政策,官方链接\n' +
-        '"' + r.cn.replace(/"/g,'""') + '","' + r.en.replace(/"/g,'""') + '","' + (r.num||'').replace(/"/g,'""') + '","' + (r.auth||'').replace(/"/g,'""') + '",' + (r.yr||'') + ',"' + (r.type||'').replace(/"/g,'""') + '","' + (r.cat||'').replace(/"/g,'""') + '","' + (r.jurisdiction||r.c||'').replace(/"/g,'""') + '","' + (r.sourceCategory||'').replace(/"/g,'""') + '","' + (r.downloadPolicy||'').replace(/"/g,'""') + '","' + (r.officialSourceUrl||r.link||'').replace(/"/g,'""') + '"';
+    var csv = regulationCSV([r]);
     var blob = new Blob([csv], {type:'text/csv;charset=utf-8'});
     var url = URL.createObjectURL(blob);
     var a = document.createElement('a');
@@ -188,12 +204,7 @@ function downloadReg(r){
 function downloadRegByIndex(index){ downloadReg(data[index]); }
 
 function render(){
-    var results = data;
-    if(currentTab !== 'all') results = results.filter(matchesTab);
-    if(currentQuery) results = results.filter(function(r){
-        var c = (r.cn + ' ' + r.en + ' ' + r.num + ' ' + r.cat + ' ' + r.auth + ' ' + (r.jurisdiction||'') + ' ' + (r.sourceCategory||'')).toLowerCase();
-        return c.indexOf(currentQuery) !== -1;
-    });
+    var results = getFilteredData(false);
     document.getElementById('count').textContent = results.length + ' / ' + data.length + ' 条法规';
     document.getElementById('list').innerHTML = results.map(function(r, idx){
         var jurisdiction = r.jurisdiction || r.c || '待分类';
@@ -209,9 +220,13 @@ function render(){
         var sourceLabel = r.downloadPolicy === 'official_purchase_or_read' ? '官方阅读/购买' : '查看官方原文';
         if (officialUrl) linkBtn = ' <a class="dl-btn source-result-link" href="' + officialUrl + '" target="_blank" rel="noopener" style="text-decoration:none;background:#1d4ed8;margin-left:.2rem">&#128279; ' + sourceLabel + '</a>';
         if (r.officialDownloadUrl) linkBtn += ' <a class="dl-btn official-download-link" href="' + r.officialDownloadUrl + '" target="_blank" rel="noopener" style="text-decoration:none;background:#166534;margin-left:.2rem">&#11015; 官方下载</a>';
+        var review = r.statusReviewedAt ? '<div class="desc"><strong>' + r.status + '</strong> · 实施 ' + r.effectiveDate + ' · 状态核验 ' + r.statusReviewedAt + '</div>' : '';
         var year = r.yr ? '<span>' + r.yr + '年</span>' : '';
-        return '<div class="item"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1"><h3>' + r.cn + '</h3><div class="meta">' + tag + typeTag + policyTag + '<span>' + r.num + '</span><span>' + r.auth + '</span>' + year + '</div><div class="desc">' + r.en + '</div></div><div style="flex-shrink:0;margin-left:.5rem;white-space:nowrap">' + dl + linkBtn + '</div></div></div>';
+        return '<div class="item"><div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="flex:1"><h3>' + r.cn + '</h3><div class="meta">' + tag + typeTag + policyTag + '<span>' + r.num + '</span><span>' + r.auth + '</span>' + year + '</div>' + review + '<div class="desc">' + r.en + '</div></div><div style="flex-shrink:0;margin-left:.5rem;white-space:nowrap">' + dl + linkBtn + '</div></div></div>';
     }).join('');
+}
+function standardNumber(value) {
+    return String(value || '').normalize('NFKC').toLowerCase().replace(/[\s\-‐‑–—/]+/g, '');
 }
 function getFilteredData(all) {
     if (all) return data;
@@ -219,7 +234,8 @@ function getFilteredData(all) {
     if(currentTab !== 'all') results = results.filter(matchesTab);
     if(currentQuery) results = results.filter(function(r){
         var c = (r.cn + ' ' + r.en + ' ' + r.num + ' ' + r.cat + ' ' + r.auth + ' ' + (r.jurisdiction||'') + ' ' + (r.sourceCategory||'')).toLowerCase();
-        return c.indexOf(currentQuery) !== -1;
+        var number = standardNumber(currentQuery);
+        return c.indexOf(currentQuery) !== -1 || (number.length > 0 && standardNumber(r.num).includes(number));
     });
     return results;
 }
@@ -228,16 +244,11 @@ function exportCSV(all) {
     var items = getFilteredData(all);
     if (!items.length) { alert('暂无数据可导出'); return; }
     if(window.EhsSilAnalytics) window.EhsSilAnalytics.track('export_click', {toolId:'regulation-search', pageType:'regulation_search', sourceChannel:'site', resultBucket:resultBucket(items.length)});
-    var bom = '\uFEFF';
-    var rows = [['法规名称','英文名称','标准编号','发布机构','年份','类型','分类','国家/地区','来源类别','下载政策','官方链接']];
-    items.forEach(function(r){
-        rows.push([r.cn,r.en||'',r.num||'',r.auth||'',r.yr||'',r.type||'',r.cat||'',r.jurisdiction||r.c||'',r.sourceCategory||'',r.downloadPolicy||'',r.officialSourceUrl||r.link||'']);
-    });
-    var csv = bom + rows.map(function(r){return r.map(function(c){return '"'+(c||'').toString().replace(/"/g,'""')+'"'}).join(',')}).join('\n');
+    var csv = regulationCSV(items);
     var a = document.createElement('a');
     a.href = URL.createObjectURL(new Blob([csv], {type:'text/csv;charset=utf-8'}));
     a.download = 'EHS法规_' + (all ? '全部' : '筛选结果') + '_' + new Date().toISOString().slice(0,10) + '.csv';
-    a.click();
+    a.click(); URL.revokeObjectURL(a.href);
 }
 
 document.addEventListener('click', function(event){

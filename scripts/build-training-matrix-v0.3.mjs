@@ -5,6 +5,11 @@ import { fileURLToPath } from 'node:url';
 const root = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 const out = path.join(root, 'data/training-matrix/catalog-v0.3.json');
 const verifiedAt = '2026-08-25';
+// A targeted review must never advance the baseline date on the other sources.
+const aqReview = {
+  reviewed_at: '2026-12-31',
+  source_ids: ['aq3026_2026','aq3067_2026','aq3072_2026']
+};
 
 const industries = [
   { id: 'chemical', name: '化工与危险化学品', group: '高风险行业', description: '适用于化工生产、危化品生产经营储存及危化品使用型化工企业；是否属于高危生产经营单位须另行勾选。', recommended_roles: ['principal','ehs','occupational_health_manager','environmental_manager','fire_manager','special_equipment_director','supervisor','permit_approver','process_engineer','operator','maintenance','electrician','instrument_technician','welding_worker','warehouse','hazchem_warehouse','utilities_operator','contractor_manager','contractor_worker','emergency_team','confined_space_guardian','gas_tester'] },
@@ -141,9 +146,9 @@ const sources = [
   ['pollutant_permit_measures','排污许可管理办法','生态环境部令第32号','第二章至第四章','部门规章','生态环境部','https://www.moj.gov.cn/pub/sfbgw/flfggz/flfggzbmgz/202412/t20241224_511769.html','2024-07-01','effective','细化排污单位环境管理制度、许可申请变更、自行监测和信息公开。'],
   ['environment_emergency_34','突发环境事件应急管理办法','环境保护部令第34号','第十三至十五条等','部门规章','生态环境部','https://www.mee.gov.cn/gkml/hbb/bl/201504/t20150429_299852.htm','2015-06-05','effective','环境风险、预案、应急演练、信息报告和处置。'],
   ['environment_plan_filing','企业事业单位突发环境事件应急预案备案管理办法（试行）','环发〔2015〕4号','第十、十一条等','规范性文件','生态环境部','https://www.mee.gov.cn/hdjl/yjzj/wqzj_1/201411/W020141125638160467802.pdf','2015-01-08','effective','适用单位应开展环境应急预案培训、宣传和必要演练。'],
-  ['aq3026_2026','化工企业设备检修作业安全规范','AQ 3026—2026','全文','强制性行业标准','应急管理部','https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598037.shtml','2026-09-30','upcoming','截至核验日尚未实施；用于提前准备，不作为当前已生效结论。'],
-  ['aq3067_2026','化工和危险化学品生产经营企业重大生产安全事故隐患判定准则','AQ 3067—2026','重点人员、生产运行和作业安全等','强制性行业标准','应急管理部','https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598035.shtml','2026-09-30','upcoming','截至核验日尚未实施；用于培训差距预评估。'],
-  ['aq3072_2026','危险化学品重大危险源安全包保责任管理要求','AQ 3072—2026','全文','强制性行业标准','应急管理部','https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202603/t20260325_598032.shtml','2026-09-30','upcoming','截至核验日尚未实施；涉及主要、技术和操作负责人。'],
+  ['aq3026_2026','化工企业设备检修作业安全规范','AQ 3026—2026','全文','强制性行业标准','应急管理部','https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598037.shtml','2026-09-30','effective','适用于化工企业的设备检修作业。先核对企业性质和检修范围，再确定相关岗位的培训内容。'],
+  ['aq3067_2026','化工和危险化学品生产经营企业重大生产安全事故隐患判定准则','AQ 3067—2026','重点人员、生产运行和作业安全等','强制性行业标准','应急管理部','https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598035.shtml','2026-09-30','effective','适用于危险化学品生产、经营（有储存）企业和化工（含医药）企业。此处用于复核工艺相关隐患判定条件，培训内容还需结合岗位职责。'],
+  ['aq3072_2026','危险化学品重大危险源安全包保责任管理要求','AQ 3072—2026','全文','强制性行业标准','应急管理部','https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202603/W020260325378572120897.pdf','2026-09-30','effective','先核对企业范围、危险化学品重大危险源辨识结果及第 1 章的排除情形，再按实际包保分工确认培训需求。'],
   ['iso45001_2018','ISO 45001:2018 职业健康安全管理体系',null,'7.2能力、7.3意识及相关条款','国际最佳实践','ISO','https://www.iso.org/standard/63787.html','2018-03-12','best_practice','强调基于风险与职责确定能力、采取行动并评价有效性；非中国法定要求。'],
   ['iso14001_2026','ISO 14001:2026 环境管理体系',null,'能力、意识及运行控制相关条款','国际最佳实践','ISO','https://www.iso.org/standards/popular/iso-14000-family',null,'best_practice','已替代ISO 14001:2015；用于环境岗位能力和意识管理，非中国法定要求。'],
   ['osha_loto','OSHA 29 CFR 1910.147 危险能量控制',null,'1910.147(c)(7)','国际最佳实践','US OSHA','https://www.osha.gov/laws-regs/regulations/standardnumber/1910/1910.147',null,'best_practice','区分authorized、affected和other employees并规定再培训触发；仅作方法参考。'],
@@ -153,7 +158,7 @@ const sources = [
   ['ccps_tpa','CCPS Training and Performance Assurance',null,'培训与绩效保证要素','国际最佳实践','AIChE/CCPS','https://ccps.aiche.org/introduction-training-and-performance-assurance',null,'best_practice','从“完成培训”升级为持续验证人员是否达到岗位绩效标准。'],
   ['hse_competence','HSE Training and Competence Guidance',null,'培训、监督与能力','国际最佳实践','UK HSE','https://www.hse.gov.uk/work-equipment-machinery/training-competence.htm',null,'best_practice','将知识、技能、经验、监督和适任性结合，不以签到代替胜任。'],
   ['risk_review','岗位风险评估、设备说明书与企业内部制度',null,null,'企业依据','企业内部复核','https://www.mem.gov.cn/',null,'needs_review','只能支持风险控制或最佳实践建议，不单独支持法规明确结论。']
-].map(([source_id,title,document_number,article,source_type,authority,official_url,effective_date,status,verification_note]) => ({source_id,title,document_number,article,source_type,authority,official_url,effective_date,status,verified_at:verifiedAt,verification_note}));
+].map(([source_id,title,document_number,article,source_type,authority,official_url,effective_date,status,verification_note]) => ({source_id,title,document_number,article,source_type,authority,official_url,effective_date,status,verified_at:aqReview.source_ids.includes(source_id) ? aqReview.reviewed_at : verifiedAt,verification_note}));
 
 const T = (topic_id,title_zh,category,description,delivery_methods=['专题培训'],assessment_methods=['知识测试'],evidence_examples=['培训记录','考核记录'],competence_level='knowledge') => ({topic_id,title_zh,category,description,delivery_methods,assessment_methods,evidence_examples,competence_level,active:true});
 const topics = [
@@ -284,11 +289,12 @@ add({roles_any:['operator','maintenance','laboratory','warehouse','hazchem_wareh
 add({industries:['chemical'],roles_any:['principal','ehs','supervisor','process_engineer','operator','maintenance','instrument_technician','utilities_operator'],risk_tags_any:['process_operation','hazchem_high_risk_unit'],topic_id:'process_safety',requirement_level:'conditional',reason:'化工过程岗位需要理解重大事故场景、屏障和过程安全管理要素。',source_ids:['gb45673_2025','aqt3034_2022','ccps_tpa'],training_trigger:'任职/上岗前；工艺、风险或职责变化时',frequency:'上岗/变化触发＋能力定期复核',competence_level:'knowledge',assessment_requirement:'基于本装置案例和关键屏障验证理解',priority:'high'});
 add({industries:['chemical','pharma'],roles_any:['operator','supervisor','process_engineer','utilities_operator'],risk_tags_all:['process_operation'],topic_id:'operating_procedures',requirement_level:'conditional',reason:'涉及复杂工艺操作时应掌握操作边界、开停车、异常工况和紧急停车。',source_ids:['safe_production_law','hazchem_reg_591','aqt3034_2022','osha_psm'],training_trigger:'独立操作前；程序、工艺或设备变化时；发现偏差时再培训',frequency:'上岗/变化/绩效触发',competence_level:'practical',assessment_requirement:'模拟或现场实操考核',priority:'high'});
 add({industries:['chemical','pharma'],roles_any:['process_engineer','supervisor','operator','maintenance','instrument_technician','ehs'],risk_tags_all:['change'],topic_id:'moc_pssr',requirement_level:'recommended',reason:'化工变更除法定“四新”培训外，宜通过MOC/PSSR确认受影响人员能力和投用条件。',source_ids:['aqt3034_2022','osha_psm'],training_trigger:'参与MOC/PSSR前及变更投用前',frequency:'每次适用变更',competence_level:'management',assessment_requirement:'MOC案例和PSSR清单评审',priority:'high'});
-add({industries:['chemical'],roles_any:['principal','process_engineer','supervisor','operator','ehs'],risk_tags_all:['major_hazard'],topic_id:'major_hazard',requirement_level:'conditional',reason:'重大危险源相关主要、技术、操作和管理人员应理解风险、监测报警、检查和应急职责。',source_ids:['safe_production_law','hazchem_reg_591','aq3072_2026'],training_trigger:'承担职责前；重大危险源等级、物料、控制或标准变化时',frequency:'任职/变化触发＋定期履职复核',competence_level:'management',assessment_requirement:'包保职责和现场关键控制抽问',priority:'high'});
-add({industries:['chemical'],roles_any:['process_engineer','supervisor','operator','instrument_technician','maintenance','ehs'],risk_tags_all:['regulated_process'],topic_id:'regulated_process',requirement_level:'conditional',reason:'重点监管危险化工工艺相关岗位需结合实际工艺完成专项知识和操作能力确认。',source_ids:['hazchem_reg_591','gb45673_2025','aq3067_2026'],training_trigger:'独立上岗前；工艺、联锁、操作规程或重大风险变化时',frequency:'上岗/变化触发＋企业定期复核',competence_level:'authorized',assessment_requirement:'针对具体工艺的理论和模拟/实操考核',priority:'high'});
+add({industries:['chemical','pharma'],roles_any:['principal','process_engineer','supervisor','operator','ehs'],risk_tags_all:['major_hazard'],topic_id:'major_hazard',requirement_level:'conditional',reason:'先核对企业范围、重大危险源辨识结果及 AQ 3072 第 1 章的排除情形，再按包保分工核对职责。重大危险源相关主要、技术、操作和管理人员应理解风险、监测报警、检查和应急职责。',source_ids:['safe_production_law','hazchem_reg_591','aq3072_2026'],training_trigger:'承担职责前；重大危险源等级、物料、控制或标准变化时',frequency:'任职/变化触发＋定期履职复核',competence_level:'management',assessment_requirement:'包保职责和现场关键控制抽问',priority:'high'});
+add({industries:['chemical','pharma'],roles_any:['process_engineer','supervisor','operator','instrument_technician','maintenance','ehs'],risk_tags_all:['regulated_process'],topic_id:'regulated_process',requirement_level:'conditional',reason:'先按 AQ 3067 核对企业范围及具体工艺条件。重点监管危险化工工艺相关岗位需结合实际工艺完成专项知识和操作能力确认。',source_ids:['hazchem_reg_591','gb45673_2025','aq3067_2026'],training_trigger:'独立上岗前；工艺、联锁、操作规程或重大风险变化时',frequency:'上岗/变化触发＋企业定期复核',competence_level:'authorized',assessment_requirement:'针对具体工艺的理论和模拟/实操考核',priority:'high'});
 add({industries:['chemical','pharma'],roles_any:['instrument_technician','operator','supervisor','process_engineer','ehs'],risk_tags_any:['regulated_process','process_operation'],topic_id:'alarm_interlock_override',requirement_level:'recommended',reason:'涉及报警、联锁和安全装置旁路的岗位宜掌握功能、响应、补偿措施和恢复验证。',source_ids:['aqt3034_2022','ccps_tpa'],training_trigger:'取得相关权限前；逻辑、程序或职责变化时',frequency:'授权/变化/事件触发',competence_level:'authorized',assessment_requirement:'旁路场景推演和权限确认',priority:'high'});
 
-add({roles_any:['maintenance','electrician','instrument_technician','operator','utilities_operator','contractor_worker'],risk_tags_all:['equipment_maintenance'],topic_id:'maintenance_safety',requirement_level:'conditional',reason:'参与设备检维修应掌握交付、清洗置换、隔离、拆装、试运和恢复要求。',source_ids:['safe_production_law','aq3026_2026','aqt3034_2022'],training_trigger:'承担检维修任务前；设备、方案或作业条件变化时',frequency:'任务/变化触发',competence_level:'practical',assessment_requirement:'检维修方案和现场步骤验证',priority:'high'});
+const maintenanceRule = {roles_any:['maintenance','electrician','instrument_technician','operator','utilities_operator','contractor_worker'],risk_tags_all:['equipment_maintenance'],topic_id:'maintenance_safety',requirement_level:'conditional',reason:'参与设备检维修应掌握交付、清洗置换、隔离、拆装、试运和恢复要求。',source_ids:['safe_production_law'],training_trigger:'承担检维修任务前；设备、方案或作业条件变化时',frequency:'任务/变化触发',competence_level:'practical',assessment_requirement:'检维修方案和现场步骤验证',priority:'high'};
+add(maintenanceRule);
 add({roles_any:['maintenance','electrician','instrument_technician','utilities_operator'],risk_tags_all:['loto'],topic_id:'loto_authorized',requirement_level:'conditional',reason:'实际实施危险能量隔离的授权人员需能识别能源、隔离并验证零能量。',source_ids:['safe_production_law','aqt3034_2022','osha_loto'],training_trigger:'获得隔离授权前；设备、程序、职责变化或发现偏差时再培训',frequency:'授权/变化/绩效触发',competence_level:'authorized',assessment_requirement:'逐项实操考核，不以课堂签到替代',priority:'high'});
 add({roles_any:['operator','supervisor','contractor_worker'],risk_tags_all:['loto'],topic_id:'loto_affected',requirement_level:'recommended',reason:'受隔离影响或在相关区域工作的人员应理解禁启、沟通和边界要求。',source_ids:['aqt3034_2022','osha_loto'],training_trigger:'首次涉及LOTO区域前；程序或作业变化时',frequency:'上岗/变化触发',competence_level:'awareness',assessment_requirement:'现场抽问与行为观察',priority:'medium'});
 add({roles_any:['maintenance','welding_worker','contractor_worker'],risk_tags_all:['hot_work'],special_work_modes:{hot_work:['perform']},topic_id:'hot_work_performer',requirement_level:'mandatory',reason:'确认本人直接实施焊接与热切割等目录内特种作业后，应完成专门培训、考核取证并掌握2025版焊接切割安全要求。',source_ids:['safe_production_law','special_work_19','gb9448_2025','gb30871_2022'],training_trigger:'从事适用作业前；换证、工艺/设备或作业条件变化时',frequency:'证书有效期6年；届满按令第19号完成培训、考试和换证；企业内部能力另行保持',competence_level:'certified',assessment_requirement:'法定理论和实操考核＋企业现场授权',record_requirement:'有效特种作业操作证、培训与授权记录',priority:'high',basis_kind:'statutory_qualification'});
@@ -348,6 +354,13 @@ add({industries:['chemical'],roles_any:['principal','ehs','supervisor','process_
 add({roles_any:['principal','ehs','supervisor','operator','maintenance','contractor_manager'],topic_id:'incident_reporting',requirement_level:'recommended',reason:'建立及时报告事件、未遂和异常的共同认知，支持事故学习而非仅追责。',source_ids:['iso45001_2018','ccps_tpa'],training_trigger:'入职/任职前；报告流程变化时；事件后复盘',frequency:'上岗/变化/事件触发',competence_level:'awareness',assessment_requirement:'情景判断与报告路径演练',priority:'medium'});
 add({roles_any:['principal','ehs','supervisor'],topic_id:'human_performance',requirement_level:'recommended',reason:'领导和一线主管宜理解人因、工作条件、停工权和学习型改进方法。',source_ids:['iso45001_2018','ccps_tpa','hse_competence'],training_trigger:'任职前；事件、组织或文化项目需要时',frequency:'任职/事件触发＋持续辅导',competence_level:'management',assessment_requirement:'案例讨论与改进行动',priority:'low'});
 
+// Append, rather than renumbering existing rule IDs in exported workbooks.
+// The engine merges this conditional reference into the same role/topic.
+add({...maintenanceRule, industries:['chemical'],
+  reason:'仅在确认属于化工企业设备检修时，按 AQ 3026 核对检修要求。另按工艺范围核对 AQ/T 3034 的适用性。',
+  source_ids:['aq3026_2026','aqt3034_2022']
+});
+
 const topicIds = new Set(topics.map(x => x.topic_id));
 const roleIds = new Set(roles.map(x => x.id));
 const riskIds = new Set(riskTags.map(x => x.id));
@@ -362,7 +375,8 @@ for (const r of rules) {
 }
 
 const catalog = {
-  version: '0.3.0',
+  version: '0.3.3',
+  aq_review: aqReview,
   verified_at: verifiedAt,
   jurisdiction: '中华人民共和国全国通用基线',
   scope_note: '不含地方性法规、行业专项许可细则及企业内部制度；企业须结合所在地、许可类别、设备目录和岗位风险复核。',

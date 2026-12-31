@@ -63,6 +63,7 @@
 
 <link rel="stylesheet" href="css/tool-guidance.css?v=20261006">
 <script src="js/tool-guidance.js?v=20261006" defer></script>
+<link rel="stylesheet" href="css/field-finder.css?v=20261231">
 </head>
 <body class="home-astra">
 
@@ -150,25 +151,18 @@
                     </nav>
                 </div>
 
-                <aside class="hero-console" aria-label="EHS-SIL工作路径预览">
-                    <div class="console-topbar">
-                        <span class="console-title">工作路径</span>
-                        <span class="console-status"><i aria-hidden="true"></i>从这里开始</span>
-                    </div>
-                    <div class="console-question">
-                        <strong>今天要做哪项工作？</strong>
-                        <p>按任务找方法、工具和实例。</p>
-                    </div>
-                    <div class="console-route" aria-hidden="true">
-                        <span>问题</span><i></i><span>方法</span><i></i><span>工具</span><i></i><span>成果</span>
-                    </div>
+                <aside class="hero-console" aria-labelledby="task-finder-title">
+                    <h2 id="task-finder-title">今天要做哪项工作？</h2>
+                    <button class="finder-open" id="finder-open" type="button" aria-keyshortcuts="/" aria-haspopup="dialog" aria-controls="field-finder" hidden>
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="21" height="21" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+                        搜索工具、文章和资料<kbd aria-hidden="true">/</kbd>
+                    </button>
                     <nav class="console-list" aria-label="快速前往工作模块">
                         <a href="#workbench" data-open-task="risk"><span class="console-index">01</span><span><strong>分析作业风险</strong><small>作业分析 · 设备失效 · 异常场景</small></span><i aria-hidden="true">↗</i></a>
                         <a href="#workbench" data-open-task="learning"><span class="console-index">02</span><span><strong>调查事件，复盘原因</strong><small>事实证据 · 原因分析 · 组织学习</small></span><i aria-hidden="true">↗</i></a>
                         <a href="#practice-tools"><span class="console-index">03</span><span><strong>管理变更与现场作业</strong><small>变更评估 · 能量隔离 · 安全对话</small></span><i aria-hidden="true">↗</i></a>
                         <a href="#content"><span class="console-index">04</span><span><strong>查法规、模板和培训资料</strong><small>官方来源 · 中英文术语 · 资料索引</small></span><i aria-hidden="true">↗</i></a>
                     </nav>
-                    <div class="console-footer"><span>工具辅助思考</span><span>专业判断由人完成</span></div>
                 </aside>
             </div>
         </section>
@@ -177,9 +171,9 @@
             <div class="container">
                 <div class="value-intro"><span class="section-label">外企 EHS 实践</span><h2 id="value-title">主理人选读</h2><a href="articles/index.html">全部专业文章 →</a></div>
                 <div class="site-value-grid">
-                    <a class="site-value-card" href="articles/iso-14001-environmental-management-system-12-elements-guide.html"><span class="site-value-index">环境管理</span><h3>环境管理体系，如何落实到日常工作？</h3></a>
-                    <a class="site-value-card" href="articles/mac-manual-handling-assessment-guide.html"><span class="site-value-index">职业健康</span><h3>评估人工搬运，除了重量还要看什么？</h3></a>
-                    <a class="site-value-card" href="articles/near-miss-risk-observation-actual-incident-classification-guide.html"><span class="site-value-index">安全管理</span><h3>风险观察、未遂事件和实际事件怎么分？</h3></a>
+                    <a class="site-value-card" href="articles/iso-14001-environmental-management-system-12-elements-guide.html"><span class="site-value-index">环境管理</span><h3>环境管理体系，如何落实到日常工作？</h3><p>从一项许可要求，追到负责的岗位和现场记录。</p></a>
+                    <a class="site-value-card" href="articles/mac-manual-handling-assessment-guide.html"><span class="site-value-index">职业健康</span><h3>评估人工搬运，除了重量还要看什么？</h3><p>同样一箱货，取放高度、距离和频次都会影响判断。</p></a>
+                    <a class="site-value-card" href="articles/near-miss-risk-observation-actual-incident-classification-guide.html"><span class="site-value-index">安全管理</span><h3>风险观察、未遂事件和实际事件怎么分？</h3><p>先看扳手是否坠落、是否伤人，再评估潜在后果。</p></a>
                 </div>
             </div>
         </section>
@@ -440,6 +434,29 @@
     </footer>
 
     <button class="back-to-top" id="backToTop" type="button" aria-label="返回顶部">↑</button>
+    <dialog id="field-finder" aria-labelledby="finder-title">
+        <div class="finder-head">
+            <h2 id="finder-title">搜索工具、文章和资料</h2>
+            <button type="button" id="finder-close" aria-label="关闭搜索">×</button>
+        </div>
+        <div class="finder-box">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" width="22" height="22" aria-hidden="true"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></svg>
+            <input id="finder-query" type="search" aria-label="输入关键词" placeholder="输入中文或英文缩写" autocomplete="off" maxlength="96" autofocus>
+        </div>
+        <div class="finder-examples">
+            <span>试试</span>
+            <button type="button">培训矩阵</button><button type="button">MAC</button><button type="button">MOC</button><button type="button">环境管理</button>
+        </div>
+        <div id="finder-warn" hidden><span></span> <button type="button">重试</button></div>
+        <div id="finder-filters" role="group" aria-label="筛选结果" hidden></div>
+        <p id="finder-status" role="status" aria-live="polite"></p>
+        <div id="finder-scroll">
+            <ul id="finder-items"></ul>
+            <button type="button" id="finder-more" hidden>显示更多结果</button>
+        </div>
+        <div class="finder-foot"><a href="articles/index.html">浏览文章目录 →</a><a href="tools/index.html">查看资料索引 →</a></div>
+    </dialog>
+    <script src="js/field-finder.js?v=20261231"></script>
     <script src="js/analytics.js?v=2.3.0"></script>
     <script src="js/auth.js?v=2.3.0"></script>
     <script src="js/membership-ui.js?v=1.0.0"></script>

@@ -1,5 +1,13 @@
 {
-  "version": "0.3.0",
+  "version": "0.3.3",
+  "aq_review": {
+    "reviewed_at": "2026-12-31",
+    "source_ids": [
+      "aq3026_2026",
+      "aq3067_2026",
+      "aq3072_2026"
+    ]
+  },
   "verified_at": "2026-08-25",
   "jurisdiction": "中华人民共和国全国通用基线",
   "scope_note": "不含地方性法规、行业专项许可细则及企业内部制度；企业须结合所在地、许可类别、设备目录和岗位风险复核。",
@@ -2632,9 +2640,9 @@
       "authority": "应急管理部",
       "official_url": "https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598037.shtml",
       "effective_date": "2026-09-30",
-      "status": "upcoming",
-      "verified_at": "2026-08-25",
-      "verification_note": "截至核验日尚未实施；用于提前准备，不作为当前已生效结论。"
+      "status": "effective",
+      "verified_at": "2026-12-31",
+      "verification_note": "适用于化工企业的设备检修作业。先核对企业性质和检修范围，再确定相关岗位的培训内容。"
     },
     {
       "source_id": "aq3067_2026",
@@ -2645,9 +2653,9 @@
       "authority": "应急管理部",
       "official_url": "https://www.mem.gov.cn/fw/flfgbz/bz/bzwb/202603/t20260325_598035.shtml",
       "effective_date": "2026-09-30",
-      "status": "upcoming",
-      "verified_at": "2026-08-25",
-      "verification_note": "截至核验日尚未实施；用于培训差距预评估。"
+      "status": "effective",
+      "verified_at": "2026-12-31",
+      "verification_note": "适用于危险化学品生产、经营（有储存）企业和化工（含医药）企业。此处用于复核工艺相关隐患判定条件，培训内容还需结合岗位职责。"
     },
     {
       "source_id": "aq3072_2026",
@@ -2656,11 +2664,11 @@
       "article": "全文",
       "source_type": "强制性行业标准",
       "authority": "应急管理部",
-      "official_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202603/t20260325_598032.shtml",
+      "official_url": "https://www.mem.gov.cn/gk/zfxxgkpt/fdzdgknr/202603/W020260325378572120897.pdf",
       "effective_date": "2026-09-30",
-      "status": "upcoming",
-      "verified_at": "2026-08-25",
-      "verification_note": "截至核验日尚未实施；涉及主要、技术和操作负责人。"
+      "status": "effective",
+      "verified_at": "2026-12-31",
+      "verification_note": "先核对企业范围、危险化学品重大危险源辨识结果及第 1 章的排除情形，再按实际包保分工确认培训需求。"
     },
     {
       "source_id": "iso45001_2018",
@@ -3687,7 +3695,8 @@
     {
       "rule_id": "TM3-026",
       "industries": [
-        "chemical"
+        "chemical",
+        "pharma"
       ],
       "roles_any": [
         "principal",
@@ -3713,7 +3722,7 @@
       "priority": "high",
       "internal_review_required": true,
       "topic_id": "major_hazard",
-      "reason": "重大危险源相关主要、技术、操作和管理人员应理解风险、监测报警、检查和应急职责。",
+      "reason": "先核对企业范围、重大危险源辨识结果及 AQ 3072 第 1 章的排除情形，再按包保分工核对职责。重大危险源相关主要、技术、操作和管理人员应理解风险、监测报警、检查和应急职责。",
       "source_ids": [
         "safe_production_law",
         "hazchem_reg_591",
@@ -3725,7 +3734,8 @@
     {
       "rule_id": "TM3-027",
       "industries": [
-        "chemical"
+        "chemical",
+        "pharma"
       ],
       "roles_any": [
         "process_engineer",
@@ -3752,7 +3762,7 @@
       "priority": "high",
       "internal_review_required": true,
       "topic_id": "regulated_process",
-      "reason": "重点监管危险化工工艺相关岗位需结合实际工艺完成专项知识和操作能力确认。",
+      "reason": "先按 AQ 3067 核对企业范围及具体工艺条件。重点监管危险化工工艺相关岗位需结合实际工艺完成专项知识和操作能力确认。",
       "source_ids": [
         "hazchem_reg_591",
         "gb45673_2025",
@@ -3830,9 +3840,7 @@
       "topic_id": "maintenance_safety",
       "reason": "参与设备检维修应掌握交付、清洗置换、隔离、拆装、试运和恢复要求。",
       "source_ids": [
-        "safe_production_law",
-        "aq3026_2026",
-        "aqt3034_2022"
+        "safe_production_law"
       ],
       "training_trigger": "承担检维修任务前；设备、方案或作业条件变化时",
       "basis_kind": "statutory_duty_inference"
@@ -6023,6 +6031,44 @@
       ],
       "training_trigger": "任职前；事件、组织或文化项目需要时",
       "basis_kind": "international_practice"
+    },
+    {
+      "rule_id": "TM3-088",
+      "industries": [
+        "chemical"
+      ],
+      "roles_any": [
+        "maintenance",
+        "electrician",
+        "instrument_technician",
+        "operator",
+        "utilities_operator",
+        "contractor_worker"
+      ],
+      "personnel_statuses_any": [],
+      "risk_tags_any": [],
+      "risk_tags_all": [
+        "equipment_maintenance"
+      ],
+      "risk_tags_none": [],
+      "special_work_modes": {},
+      "requirement_level": "conditional",
+      "frequency": "任务/变化触发",
+      "drill_frequency": null,
+      "minimum_duration": null,
+      "competence_level": "practical",
+      "assessment_requirement": "检维修方案和现场步骤验证",
+      "record_requirement": "培训记录与效果评价",
+      "priority": "high",
+      "internal_review_required": true,
+      "topic_id": "maintenance_safety",
+      "reason": "仅在确认属于化工企业设备检修时，按 AQ 3026 核对检修要求。另按工艺范围核对 AQ/T 3034 的适用性。",
+      "source_ids": [
+        "aq3026_2026",
+        "aqt3034_2022"
+      ],
+      "training_trigger": "承担检维修任务前；设备、方案或作业条件变化时",
+      "basis_kind": "statutory_duty_inference"
     }
   ]
 }

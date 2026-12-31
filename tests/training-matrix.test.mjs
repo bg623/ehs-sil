@@ -4,7 +4,7 @@ import fs from'node:fs';
 import path from'node:path';
 import{fileURLToPath}from'node:url';
 import{createRequire}from'node:module';
-import{generateMatrix,cleanCustomRole,statusCode,matchRule}from'../js/training-matrix-engine.mjs';
+import{generateMatrix,cleanCustomRole,statusCode,matchRule,reviewedSources}from'../js/training-matrix-engine.mjs';
 import{buildTrainingWorkbook}from'../js/training-matrix-export.mjs';
 
 const require=createRequire(import.meta.url),ExcelJS=require('../vendor/exceljs.min.js');
@@ -19,7 +19,7 @@ const profile=(overrides={})=>{
 };
 
 test('V0.3 数据规模、唯一 ID 与交叉引用完整',()=>{
-  assert.equal(data.version,'0.3.0');assert.equal(data.verified_at,'2026-08-25');
+  assert.equal(data.version,'0.3.3');assert.equal(data.verified_at,'2026-08-25');
   assert.ok(data.industries.length>=5);assert.ok(data.roles.length>=31);assert.equal(data.personnel_statuses.length,5);assert.ok(data.risks.length>=40);
   assert.ok(data.topics.length>=70);assert.ok(data.sources.length>=40);assert.ok(data.rules.length>=80);
   for(const set of [data.industries,data.roles,data.risks,data.topics,data.sources,data.rules]){
@@ -40,9 +40,19 @@ test('V0.3 数据规模、唯一 ID 与交叉引用完整',()=>{
 test('法规版本切换与即将实施状态正确分离',()=>{
   const expected={special_work_19:['应急管理部令第19号','2026-06-01'],gbz188_2025:['GBZ 188—2025','2026-08-01'],gb46768_2025:['GB 46768—2025','2026-05-01'],gb3608_2025:['GB 3608—2025','2026-05-01'],gb9448_2025:['GB 9448—2025','2026-08-01'],gb2894_2025:['GB 2894—2025','2026-03-01'],tsg08_2026:['TSG 08—2026','2026-05-01']};
   for(const [id,[number,date]]of Object.entries(expected)){const source=data.sources.find(x=>x.source_id===id);assert.equal(source.document_number,number);assert.equal(source.effective_date,date);assert.equal(source.status,'effective');}
-  const upcoming=data.sources.filter(x=>x.status==='upcoming');
-  assert.deepEqual(upcoming.map(x=>x.source_id).sort(),['aq3026_2026','aq3067_2026','aq3072_2026']);
-  assert.ok(upcoming.every(x=>x.effective_date==='2026-09-30'));
+  const ids=['aq3026_2026','aq3067_2026','aq3072_2026'];
+  assert.deepEqual(data.aq_review,{reviewed_at:'2026-12-31',source_ids:ids});
+  const regulations=JSON.parse(fs.readFileSync(path.join(root,'data/regulations.json'),'utf8')).regulations;
+  for(const id of ids){
+    const s=data.sources.find(s=>s.source_id===id);
+    assert.equal(s.status,'effective');assert.equal(s.verified_at,data.aq_review.reviewed_at);
+    assert.equal(s.effective_date,'2026-09-30');
+    const nav=regulations.find(row=>row.num.replace('—','-')===s.document_number.replace('—','-'));
+    assert.equal(nav.status,'现行有效');assert.equal(nav.effectiveDate,s.effective_date);
+    assert.equal(nav.lastVerifiedAt,s.verified_at);assert.equal(nav.link,s.official_url);
+  }
+  assert.equal(data.sources.find(s=>s.source_id==='safe_production_law').verified_at,data.verified_at);
+  assert.ok(!data.sources.some(s=>s.status==='upcoming' && s.effective_date<=data.aq_review.reviewed_at));
   assert.ok(data.sources.filter(x=>x.status==='best_practice').every(x=>x.source_type==='国际最佳实践'));
   for(const source of data.sources)assert.match(source.official_url,/^https:\/\//);
 });
@@ -186,4 +196,51 @@ test('真实 XLSX 可解析并保留适用性判定和原四个工作表',async(
   assert.ok(reread.getWorksheet('培训要求明细').getRow(1).values.includes('官方链接'));
   assert.equal(reread.getWorksheet('适用性判定').rowCount,keyAttributes.length+1);
   assert.ok(reread.getWorksheet('依据与使用说明').rowCount>40);assert.ok(buffer.length>12000);
+});
+
+test('检修培训保留通用要求，行业引用按条件合并，医药重大危险源与工艺单独判断',()=>{
+  const results=(industry,risks)=>generateMatrix(profile({industry,roles:['operator'],risks}),data).requirements;
+  for(const industry of ['manufacturing','pharma','chemical']){
+    const items=results(industry,['equipment_maintenance']).filter(r=>r.topic_id==='maintenance_safety');
+    assert.equal(items.length,1);
+    assert.equal(items[0].requirement_level,'conditional');
+    assert.ok(items[0].source_ids.includes('safe_production_law'));
+    assert.equal(items[0].source_ids.includes('aq3026_2026'),industry==='chemical');
+    assert.equal(items[0].source_ids.includes('aqt3034_2022'),industry==='chemical');
+    assert.ok(!results(industry,[]).some(r=>r.source_ids.some(id=>data.aq_review.source_ids.includes(id))));
+  }
+  for(const industry of ['chemical','pharma']){
+    for(const [risk,id] of [['regulated_process','aq3067_2026'],['major_hazard','aq3072_2026']]){
+      const matches=results(industry,[risk]).filter(r=>r.source_ids.includes(id));
+      assert.equal(matches.length,1);assert.equal(matches[0].requirement_level,'conditional');
+      assert.ok(matches[0].sources.find(s=>s.source_id===id).verification_note.length>16);
+    }
+  }
+  const transfer=generateMatrix(profile({personnelStatuses:['transferred']}),data).requirements.find(r=>r.topic_id==='job_sop');
+  assert.equal(transfer.topic.title_zh,'岗位操作规程与异常处置');
+  assert.ok(transfer.assessment_requirements.includes('岗位知识与实操确认'));
+});
+
+test('待实施依据到期转人工复核，未命中不影响其他底稿，状态和 Excel 一致',async()=>{
+  const draft={status:'upcoming',effective_date:'2027-01-01'};
+  assert.equal(reviewedSources([draft],'2026-12-31')[0].status,'upcoming');
+  assert.equal(reviewedSources([draft],'2027-01-01')[0].status,'needs_review');
+  assert.equal(draft.status,'upcoming');
+  const stale={...data,sources:data.sources.map(s=>s.source_id==='aq3026_2026'?{...s,status:'upcoming',effective_date:'2000-01-01'}:s)};
+  assert.equal(generateMatrix(profile(),stale).pending_sources.length,0);
+  for(const [source,industry,status,reference] of [[data,'manufacturing','已生效','未引用'],[data,'chemical','已生效','已引用，需复核'],[stale,'chemical','企业复核','已引用，需复核']]){
+    const state=profile({industry,risks:['equipment_maintenance']});
+    const result=generateMatrix(state,source);
+    assert.equal(result.pending_sources.length,source===stale?1:0);
+    if(source===stale) assert.equal(result.document_status,'draft_pending_confirmation');
+    const wb=buildTrainingWorkbook(ExcelJS,result,source,state).workbook;
+    const reread=new ExcelJS.Workbook();await reread.xlsx.load(await wb.xlsx.writeBuffer());
+    const rows=reread.getWorksheet('依据与使用说明').getSheetValues().filter(Boolean);
+    const aq=rows.find(r=>r[1]==='化工企业设备检修作业安全规范'&&r[2]==='AQ 3026—2026');
+    assert.equal(aq[7],status);assert.equal(aq[10],'2026-12-31');assert.equal(aq[11],reference);
+    assert.ok(rows.some(r=>r[1]==='初始基线核验日期'&&r[2]==='2026-08-25'));
+    const detail=reread.getWorksheet('培训要求明细').getSheetValues().find(r=>r?.[2]==='检维修准备、交付、试运与恢复');
+    assert.equal(detail[8].includes('AQ 3026'),industry==='chemical');
+    if(industry==='chemical')assert.ok(detail[11].includes(status));
+  }
 });

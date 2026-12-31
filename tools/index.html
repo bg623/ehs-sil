@@ -71,6 +71,7 @@ var _hmt = _hmt || [];
                 <div class="library-status"><span id="resultCount" role="status">正在加载资料索引…</span>
                     <button class="library-reset" type="button" id="resetFilters" hidden>清除筛选</button>
                 </div>
+                <p id="macReading" class="resource-note" hidden><a href="../articles/mac-manual-handling-assessment-guide.html">阅读 MAC 人工搬运评估指南 →</a></p>
                 <ul class="resource-list" id="toolsGrid"></ul>
                 <button class="library-more" type="button" id="showMore" hidden>显示更多资料</button>
                 <noscript>启用 JavaScript 后可搜索资料。上方在线工具链接可直接打开。</noscript>
@@ -101,6 +102,14 @@ var _hmt = _hmt || [];
     let lastTracked = '';
     let analyticsTimer;
     const shortcuts = { '#ergonomics': '人体工学', '#health': '职业健康' };
+    let recordName = '';
+    function clearDeepLink() {
+        recordName = '';
+        const hash = window.location?.hash || '';
+        if (hash === '#mac' || hash.startsWith('#record=')) {
+            window.history.replaceState(null, '', window.location.pathname + window.location.search + '#resources');
+        }
+    }
     const primary = ['职业健康','环境管理','风险辨识','管理体系','培训课件'];
     const online = Object.entries({
         jsa: 'JSA 工作安全分析 风险辨识', lfi: 'LFI 事件调查 事故学习 根源分析',
@@ -158,13 +167,20 @@ var _hmt = _hmt || [];
         }
         if (!loaded) return;
         // The MAC assessment is distinct from machine guarding and surnames like MacLellan.
-        const rows = toolsData.filter(t => query === 'mac' ? t.tags.includes('MAC') : t.text.includes(query));
+        const rows = toolsData.filter(t => {
+            if (recordName) return t.name === recordName;
+            return query === 'mac' ? t.tags.includes('MAC') : t.text.includes(query);
+        });
         matched = rows.filter(t => inCategory(t, active));
-        updateFilters(rows);
+        const reading = byId('macReading');
+        if (reading) reading.hidden = !matched.length || !matched.every(t => t.tags.includes('MAC'));
+        filters.hidden = Boolean(recordName);
+        if (!recordName) updateFilters(rows);
         limit = batch;
-        const label = active === 'all' ? '全部资料' : active === '职业健康' ? '职业健康（含人体工学）' : active;
+        const categoryLabel = active === 'all' ? '全部资料' : active === '职业健康' ? '职业健康（含人体工学）' : active;
+        const label = recordName ? '指定资料' : active === 'all' && query ? '关键词匹配' : categoryLabel;
         result.textContent = label + '　' + matched.length + ' / ' + toolsData.length + ' 条' +
-            (query ? ' · ' + onlineCount + ' 个匹配在线工具' : '');
+            (query && !recordName ? ' · ' + onlineCount + ' 个匹配在线工具' : '');
         showResources();
     }
     function selectCategory(category, refocus) {
@@ -182,18 +198,41 @@ var _hmt = _hmt || [];
         }
     }
     function followShortcut() {
-        const category = shortcuts[window.location?.hash];
-        if (!category || !loaded) return;
-        selectCategory(category, false);
-        byId('resources')?.scrollIntoView();
+        if (!loaded) return;
+        const hash = window.location?.hash || '';
+        recordName = '';
+        searchInput.value = '';
+        if (hash === '#mac') {
+            searchInput.value = 'MAC';
+            selectCategory('人体工学', false);
+        } else if (hash.startsWith('#record=')) {
+            try { recordName = decodeURIComponent(hash.slice(8)); } catch (_) { recordName = ''; }
+            searchInput.value = recordName;
+            selectCategory('all', false);
+        } else if (shortcuts[hash]) {
+            selectCategory(shortcuts[hash], false);
+        } else {
+            selectCategory('all', false);
+            return;
+        }
+        if (!recordName) byId('resources')?.scrollIntoView();
+        else grid.querySelector?.('li')?.scrollIntoView({block:'nearest'});
+    }
+    function changeFilter(category) {
+        clearDeepLink();
+        selectCategory(category, true);
     }
     filters.addEventListener('click', event => {
         const button = event.target.closest('button[data-filter]');
-        if (button) selectCategory(button.dataset.filter, true);
+        if (button) changeFilter(button.dataset.filter);
     });
-    filters.addEventListener('change', event => selectCategory(event.target.value, true));
-    window.addEventListener?.('hashchange', followShortcut);
+    filters.addEventListener('change', event => changeFilter(event.target.value));
+    window.addEventListener?.('hashchange', event => {
+        if (shortcuts[window.location.hash] || /^#(?:mac$|record=)/.test(window.location.hash) ||
+            /#(?:mac$|record=|health$|ergonomics$)/.test(event?.oldURL || '')) followShortcut();
+    });
     reset?.addEventListener('click', () => {
+        clearDeepLink();
         searchInput.value = '';
         selectCategory('all', false);
         searchInput.focus();
@@ -205,6 +244,7 @@ var _hmt = _hmt || [];
         if (next) { next.tabIndex = -1; next.focus({preventScroll: true}); }
     });
     searchInput.addEventListener('input', () => {
+        clearDeepLink();
         render();
         clearTimeout(analyticsTimer);
         analyticsTimer = setTimeout(() => {
@@ -230,7 +270,7 @@ var _hmt = _hmt || [];
             categories = [...new Set(toolsData.map(t => t.category))].sort((a,b) => a.localeCompare(b, 'zh-CN'));
             byId('toolCount').textContent = toolsData.length;
             loaded = true;
-            if (shortcuts[window.location?.hash]) followShortcut();
+            if (shortcuts[window.location?.hash] || /^#(?:mac$|record=)/.test(window.location?.hash)) followShortcut();
             else render();
         }).catch(() => { failed = true; render(); });
 
