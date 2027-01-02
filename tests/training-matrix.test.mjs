@@ -244,3 +244,21 @@ test('待实施依据到期转人工复核，未命中不影响其他底稿，�
     if(industry==='chemical')assert.ok(detail[11].includes(status));
   }
 });
+
+test('转岗的多条匹配原因保留完整句子，明细反馈使用当前发布版本', async () => {
+  for (const rule of data.rules) assert.match(rule.reason, /[。！？]$/, rule.rule_id);
+  const state = profile({personnelStatuses: ['transferred']});
+  const result = generateMatrix(state, data);
+  const merged = result.requirements.find(row => row.reasons.length > 1);
+  assert.ok(merged);
+  const {workbook} = buildTrainingWorkbook(ExcelJS, result, data, state);
+  const copy = new ExcelJS.Workbook();
+  await copy.xlsx.load(await workbook.xlsx.writeBuffer());
+  const reasons = copy.getWorksheet('培训要求明细').getColumn(7).values;
+  assert.ok(reasons.includes(merged.reasons.join('')));
+  assert.ok(!reasons.some(value => /[。！？]；/.test(value)));
+  const ui = fs.readFileSync(path.join(root, 'js/training-matrix-app.mjs'), 'utf8');
+  assert.ok(ui.includes("item.reasons.map(escapeText).join('')"));
+  assert.ok(ui.includes('toolVersion=${encodeURIComponent(data.version)}'));
+  assert.ok(ui.includes('data-tool-version="${escapeText(data.version)}"'));
+});

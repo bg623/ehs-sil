@@ -29,7 +29,7 @@ export function buildTrainingWorkbook(ExcelJS,result,data,state,date=new Date().
   for(const item of result.requirements){
     detail.addRow([
       item.role_name,item.topic.title_zh,statusCode(item.requirement_level),levelLabel[item.requirement_level],join(item.basis_kinds.map(kind=>basisLabel[kind]||kind)),item.priority,
-      join(item.reasons),join(item.sources.map(source=>`${source.title}${source.document_number?`（${source.document_number}）`:''}${source.article?` ${source.article}`:''}`)),
+      item.reasons.join(''),join(item.sources.map(source=>`${source.title}${source.document_number?`（${source.document_number}）`:''}${source.article?` ${source.article}`:''}`)),
       join(item.sources.map(source=>source.official_url)),
       join(item.sources.map(source=>source.source_type)),join(item.sources.map(source=>statusLabel[source.status]||source.status)),
       join(item.sources.map(source=>source.effective_date)),join(item.training_triggers),join(item.frequencies),join(item.drill_frequencies),join(item.minimum_durations),
