@@ -20,6 +20,12 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Locked scenario component test dependencies
+        run: npm ci --prefix build/scenario
+
       - name: Run governance and analytics tests
         run: node --test tests/*.test.mjs
 
